@@ -329,7 +329,7 @@
                                                                     <div class="form-group">
                                                                         <label><i
                                                                                 class="fas fa-id-card text-info mr-1"></i>
-                                                                            N° Documento (RUC/DNI): <span
+                                                                            N° de documento: <span
                                                                                 class="text-danger">*</span></label>
                                                                         <input type="text"
                                                                             id="numero_documento_externo_m"
@@ -1285,7 +1285,7 @@
             // 1. MOSTRAR PANTALLA DE CARGA BLOQUEANTE
             Swal.fire({
                 title: 'Procesando...',
-                text: 'Recepcionando y enviando el documento, por favor espere.',
+                text: 'Enviando el documento, por favor espere.',
                 allowOutsideClick: false,
                 allowEscapeKey: false,
                 didOpen: () => {

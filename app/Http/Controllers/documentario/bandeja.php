@@ -186,7 +186,7 @@ class bandeja extends Controller
             $rol = DB::connection('mysql_documentario')->table('dependencias')->where('iddependencias', $depen)->first();
 
             if ($idtipo_estado == 1) {
-                $query = DB::connection('mysql_documentario')->select($q1 . ' ORDER BY movimiento.fecha_de_envio DESC', [session('dependencia_id'), $idtipo_estado]);
+                $query = DB::connection('mysql_documentario')->select($q1 . ' ORDER BY movimiento.fecha_de_envio ASC', [session('dependencia_id'), $idtipo_estado]);
             } else {
                 $query = DB::connection('mysql_documentario')->select($q2 . ' ORDER BY movimiento.fecha_de_recepcion DESC', [session('dependencia_id'), $idtipo_estado]);
             }

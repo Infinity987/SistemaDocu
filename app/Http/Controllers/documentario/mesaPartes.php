@@ -1198,6 +1198,56 @@ class mesaPartes extends Controller
         }
     }
 
+    public function actualizarLogoDependencia(Request $request)
+    {
+        $request->validate([
+            'logo' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Máximo 2MB
+        ]);
+
+        $dependenciaId = session('dependencia_id');
+
+        // 1. OBTENER la ruta del logo anterior antes de hacer cualquier cambio
+        $logoAnterior = DB::connection('mysql_documentario')
+            ->table('dependencias')
+            ->where('iddependencias', $dependenciaId)
+            ->value('logo_depen');
+
+        if ($request->hasFile('logo')) {
+            $file = $request->file('logo');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $path = 'logos/logos_depen';
+
+            // Crear carpeta si no existe
+            if (!file_exists(public_path($path))) {
+                mkdir(public_path($path), 0755, true);
+            }
+
+            // 2. ELIMINAR el logo anterior si existe en el sistema de archivos
+            if ($logoAnterior && file_exists(public_path($logoAnterior))) {
+                unlink(public_path($logoAnterior));
+                // Nota: También puedes usar File::delete(public_path($logoAnterior));
+            }
+
+            // 3. Guardar el nuevo logo
+            $file->move(public_path($path), $filename);
+            $rutaCompleta = $path . '/' . $filename;
+
+            // 4. Actualizar en la base de datos con la nueva ruta
+            DB::connection('mysql_documentario')
+                ->table('dependencias')
+                ->where('iddependencias', $dependenciaId)
+                ->update(['logo_depen' => $rutaCompleta]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Logo de la dependencia actualizado correctamente.',
+                'logo_url' => asset($rutaCompleta)
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'No se pudo procesar el archivo.'], 400);
+    }
+
     public function showEmitido($id)
     {
         // dd($id);

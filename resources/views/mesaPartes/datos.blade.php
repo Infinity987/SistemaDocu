@@ -42,7 +42,7 @@
 
         <div class="container">
             <div class="row">
-                <div class="col-sm-7">
+                <div class="col-sm-6">
                     <div class="card card-outline card-brown">
                         <div class="card-header bg-gradient-brown d-flex align-items-center"
                             style="background: linear-gradient(135deg, #924900, #d49d5e);">
@@ -93,7 +93,7 @@
                     </div>
                 </div>
 
-                <div class="col-sm-5">
+                <div class="col-sm-3">
                     <div class="card card-outline card-success shadow-sm">
                         <div class="card-header bg-gradient-success"
                             style="background: linear-gradient(135deg, #28a745, #20c997);">
@@ -145,6 +145,59 @@
                                     <p class="text-muted">Esta opción solo está disponible para el <strong>Jefe del
                                             Área</strong>.</p>
                                 </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-3">
+                    <div class="card card-outline card-primary shadow-sm">
+                        <div class="card-header bg-gradient-primary"
+                            style="background: linear-gradient(135deg, #007bff, #0056b3);">
+                            <h3 class="card-title mb-0 text-white">
+                                <i class="fas fa-image mr-2"></i> Logo de la Dependencia
+                            </h3>
+                        </div>
+                        <div class="card-body text-center">
+                            @php
+                                // Obtenemos el logo actual de la dependencia
+                                $logoDependencia = DB::connection('mysql_documentario')
+                                    ->table('dependencias')
+                                    ->where('iddependencias', session('dependencia_id'))
+                                    ->value('logo_depen');
+
+                                // Ruta del logo por defecto (Asegúrate de tener esta imagen en public/img/)
+                                $defaultLogo = asset('logos/logos_depen/logo_institucion_default.png');
+                                $logoActual = $logoDependencia ? asset($logoDependencia) : $defaultLogo;
+                            @endphp
+
+                            <div class="mb-3 p-2 border rounded d-inline-block"
+                                style="background-color: #fff; min-width: 200px; min-height: 120px;">
+                                <img id="previewLogo" src="{{ $logoActual }}" alt="Logo Dependencia" class="img-fluid"
+                                    style="max-height: 150px; max-width: 100%; object-fit: contain;">
+                            </div>
+
+                            @if ($esJefe)
+                                <form id="formLogoDependencia" enctype="multipart/form-data" class="mt-3">
+                                    @csrf
+                                    <div class="form-group text-left">
+                                        <label for="inputLogo" class="font-weight-bold">Seleccionar nuevo logo:</label>
+                                        <div class="custom-file">
+                                            <input type="file" class="custom-file-input" id="inputLogo" name="logo"
+                                                accept="image/png, image/jpeg, image/jpg, image/gif, image/svg+xml">
+                                            <label class="custom-file-label" for="inputLogo" data-browse="Buscar">Elegir
+                                                archivo...</label>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block" id="btnGuardarLogo" disabled>
+                                        <i class="fas fa-save"></i> Guardar Logo
+                                    </button>
+                                </form>
+                                <small class="text-muted d-block mt-2"><i class="fas fa-info-circle"></i> Formatos: JPG,
+                                    PNG, GIF, SVG. Máx: 2MB.</small>
+                            @else
+                                <p class="text-muted mt-3"><i class="fas fa-lock"></i> Solo el <strong>Jefe del
+                                        Área</strong> puede modificar el logo de la dependencia.</p>
                             @endif
                         </div>
                     </div>
@@ -298,6 +351,73 @@
                 complete: function() {
                     // Desbloquear el switch
                     $switch.prop('disabled', false);
+                }
+            });
+        });
+    </script>
+
+    <script>
+        // 1. Previsualizar el logo inmediatamente al seleccionar un archivo
+        $('#inputLogo').on('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#previewLogo').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(file);
+
+                // Habilitar botón de guardar
+                $('#btnGuardarLogo').prop('disabled', false);
+
+                // Actualizar el texto del input file de Bootstrap 4
+                $(this).next('.custom-file-label').text(file.name);
+            }
+        });
+
+        // 2. Guardar el logo vía AJAX
+        $('#formLogoDependencia').on('submit', function(e) {
+            e.preventDefault();
+
+            let formData = new FormData(this);
+            let $btn = $('#btnGuardarLogo');
+            let originalText = $btn.html();
+
+            // Estado de carga
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+
+            $.ajax({
+                url: "{{ route('documentario.usuario.actualizarLogo') }}",
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: '¡Éxito!',
+                            text: response.message,
+                            icon: 'success',
+                            timer: 3000,
+                            timerProgressBar: true
+                        });
+
+                        // Resetear formulario
+                        $btn.prop('disabled', true).html(originalText);
+                        $('#inputLogo').val('');
+                        $('#inputLogo').next('.custom-file-label').text('Elegir archivo...');
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                        $btn.prop('disabled', false).html(originalText);
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = 'Error al subir el logo. Verifique el formato y tamaño (Máx 2MB).';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    }
+                    Swal.fire('Error', errorMsg, 'error');
+                    $btn.prop('disabled', false).html(originalText);
                 }
             });
         });
