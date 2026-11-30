@@ -105,7 +105,8 @@
         </div> --}}
 
             <div class="col-5">
-                <button type=submit class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}">
+                <button type=submit
+                    class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}">
                     <span class="fas fa-sign-in-alt"></span>
                     {{ __('adminlte::adminlte.sign_in') }}
                 </button>
@@ -142,6 +143,12 @@
             </p>
         @endif
     @endif
+    <p class="my-0 mt-2">
+        <!-- target="_blank" abre en nueva pestaña. rel="noopener" es por seguridad -->
+        <a href="{{ route('seguimiento.documento') }}" target="_blank" rel="noopener noreferrer" style="color: rgb(146, 83, 0);">
+            <i class="fas fa-file"></i> Seguimiento de documento
+        </a>
+    </p>
 @stop
 
 {{-- @section('js')
@@ -161,11 +168,18 @@
     </script>
 @endsection --}}
 
+@section('js')
 <script>
-    document.getElementById('dniForm').addEventListener('submit', function(event) {
-        var dniInput = document.getElementById('dni');
+    // 1. El ID debe coincidir con el del formulario: id="loginForm"
+    document.getElementById('loginForm').addEventListener('submit', function(event) {
+        var dniInput = document.querySelector('input[name="dni"]'); // Buscamos por nombre para ser más precisos
+
+        // Validar que tenga exactamente 10 caracteres (según tu maxlength)
         if (dniInput.value.length !== 10) {
-            event.preventDefault();
+            event.preventDefault(); // Detiene el envío
+            alert('El número de DNI o Carnet debe tener exactamente 10 dígitos.');
+            dniInput.focus(); // Devuelve el cursor al campo
         }
     });
 </script>
+@stop

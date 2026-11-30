@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\RoleSelectionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\documentario\SeguimientoController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -35,6 +36,10 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('/admin/roles', RoleController::class)->names('roles');
 });
+
+// routes/web.php
+Route::get('/seguimiento', [SeguimientoController::class, 'index'])->name('seguimiento.documento');
+route::get('/searchDocu/search', [SeguimientoController::class, 'search'])->name('seguimiento.numex');
 
 // Route::get('/home', function(){
 //     $user = auth()->user();

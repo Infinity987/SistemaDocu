@@ -170,8 +170,8 @@ class bandeja extends Controller
             $depen = session('dependencia_id');
             $rol = DB::connection('mysql_documentario')->table('dependencias')->where('iddependencias', $depen)->first();
 
-            $qc1 = $q1 . ' AND movimiento.id_user_receptor = ? ORDER BY movimiento.fecha_de_envio DESC';
-            $qc2 = $q2 . ' AND movimiento.id_user_receptor = ? ORDER BY movimiento.fecha_de_recepcion DESC';
+            $qc1 = $q1 . ' AND movimiento.id_user_receptor = ? ORDER BY movimiento.fecha_de_envio ASC';
+            $qc2 = $q2 . ' AND movimiento.id_user_receptor = ? ORDER BY movimiento.fecha_de_recepcion ASC';
 
             if ($idtipo_estado == 1) {
                 $query = DB::connection('mysql_documentario')->select($qc1, [session('dependencia_id'), $idtipo_estado, Auth::user()->id]);
@@ -188,7 +188,7 @@ class bandeja extends Controller
             if ($idtipo_estado == 1) {
                 $query = DB::connection('mysql_documentario')->select($q1 . ' ORDER BY movimiento.fecha_de_envio ASC', [session('dependencia_id'), $idtipo_estado]);
             } else {
-                $query = DB::connection('mysql_documentario')->select($q2 . ' ORDER BY movimiento.fecha_de_recepcion DESC', [session('dependencia_id'), $idtipo_estado]);
+                $query = DB::connection('mysql_documentario')->select($q2 . ' ORDER BY movimiento.fecha_de_recepcion ASC', [session('dependencia_id'), $idtipo_estado]);
             }
         }
 
