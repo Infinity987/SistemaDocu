@@ -170,15 +170,10 @@
 
 @section('js')
 <script>
-    // 1. El ID debe coincidir con el del formulario: id="loginForm"
-    document.getElementById('loginForm').addEventListener('submit', function(event) {
-        var dniInput = document.querySelector('input[name="dni"]'); // Buscamos por nombre para ser más precisos
-
-        // Validar que tenga exactamente 10 caracteres (según tu maxlength)
+    document.getElementById('dniForm').addEventListener('submit', function(event) {
+        var dniInput = document.getElementById('dni');
         if (dniInput.value.length !== 10) {
-            event.preventDefault(); // Detiene el envío
-            alert('El número de DNI o Carnet debe tener exactamente 10 dígitos.');
-            dniInput.focus(); // Devuelve el cursor al campo
+            event.preventDefault();
         }
     });
 </script>
