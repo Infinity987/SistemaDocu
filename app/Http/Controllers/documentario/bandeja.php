@@ -269,4 +269,39 @@ class bandeja extends Controller
             return redirect()->back()->with('error', 'Error al recibir documento,---' . $th->getMessage());
         }
     }
+
+        public function registrarObservacion(Request $request)
+    {
+        $request->validate([
+            'iddocumentos' => 'required|integer',
+            'idmovimiento' => 'required|integer',
+            'dependencia_destino_id' => 'required|integer',
+            'dependencia_observa_id' => 'required|integer',
+            'id_user_observa' => 'required|integer',
+            'descripcion' => 'required|string|min:10',
+        ]);
+
+        try {
+            DB::connection('mysql_documentario')->table('observaciones_documentos')->insert([
+                'iddocumentos'           => $request->iddocumentos,
+                'idmovimiento'           => $request->idmovimiento,
+                'id_user_observa'        => $request->id_user_observa,
+                'dependencia_observa_id' => $request->dependencia_observa_id,
+                'dependencia_destino_id' => $request->dependencia_destino_id,
+                'id_user_destino'        => null, // Puedes mejorar esto después si quieres asignar a un usuario específico
+                'descripcion'            => $request->descripcion,
+                'fecha_observacion'      => now(),
+                'estado_resolucion'      => 0, // 0 = Pendiente
+            ]);
+
+            // Opcional: Aquí podrías disparar tu evento de notificación
+            // event(new DocumentoObservado($request->dependencia_destino_id, $request->iddocumentos));
+
+            return response()->json(['success' => true]);
+
+        } catch (\Exception $e) {
+            Log::error('Error al registrar observación: ' . $e->getMessage());
+            return response()->json(['success' => false], 500);
+        }
+    }
 }

@@ -336,6 +336,51 @@
         </div>
     </div>
 
+        <!-- Modal de Observación de Documento -->
+    <div class="modal fade" id="modalObservacion" tabindex="-1" role="dialog" aria-labelledby="modalObservacionLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title" id="modalObservacionLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Observar / Devolver Documento
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="{{ route('documentario.observacion.registrar') }}" method="POST" id="formObservacion">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="alert alert-warning small">
+                            <i class="fas fa-info-circle me-1"></i> Al observar este documento, se notificará a la dependencia de origen para que subsane la inconsistencia. El estado del documento se mantendrá sin cambios hasta su corrección.
+                        </div>
+
+                        <!-- Campos ocultos que se llenarán con JS -->
+                        <input type="hidden" name="iddocumentos" id="obs_iddocumentos">
+                        <input type="hidden" name="idmovimiento" id="obs_idmovimiento">
+                        <input type="hidden" name="dependencia_destino_id" id="obs_dependencia_destino">
+                        <input type="hidden" name="dependencia_observa_id" value="{{ $depen }}">
+                        <input type="hidden" name="id_user_observa" value="{{ Auth::user()->id }}">
+
+                        <div class="form-group">
+                            <label for="obs_descripcion" class="fw-bold">Motivo de la observación <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="obs_descripcion" name="descripcion" rows="4" 
+                                placeholder="Ej: Falta adjuntar el DNI del solicitante, el monto no coincide con la solicitud, etc." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-warning text-dark fw-bold">
+                            <i class="fas fa-save me-1"></i> Registrar Observación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 @stop
 
 @section('css')
@@ -970,6 +1015,77 @@
 
             $('#modalHistorialBody').html(html);
             $('#modalHistorialArchivos').modal('show');
+        });
+    </script>
+
+        <script>
+        // Interceptar el clic en el botón de Recepcionar
+        $(document).on('click', '.btn-recepcionar', function(e) {
+            e.preventDefault(); // Evitamos que vaya directo a la ruta
+
+            // Capturamos los datos del botón
+            let iddocument = $(this).data('id');
+            let idmovimiento = $(this).data('movimiento');
+            let dependencia_emisor = $(this).data('emisor'); // Esta será la dependencia_destino
+            let urlRecepcionar = $(this).attr('href'); // La ruta original de tu controlador
+
+            Swal.fire({
+                title: '¿Desea recepcionar este documento?',
+                text: "Puede recibirlo normalmente o hacer una observación para que lo corrijan.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745', // Verde
+                cancelButtonColor: '#dc3545',  // Rojo
+                confirmButtonText: '✅ Sí, Recepcionar',
+                cancelButtonText: '⚠️ No, Observar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // El usuario dijo SÍ: Redirigimos a la ruta original de recepción
+                    window.location.href = urlRecepcionar;
+                } else {
+                    // El usuario dijo NO: Llenamos el modal y lo mostramos
+                    $('#obs_iddocumentos').val(iddocument);
+                    $('#obs_idmovimiento').val(idmovimiento);
+                    $('#obs_dependencia_destino').val(dependencia_emisor);
+                    $('#obs_descripcion').val(''); // Limpiamos el textarea por si acaso
+                    $('#modalObservacion').modal('show');
+                }
+            });
+        });
+
+        // Manejar el envío del formulario de observación con AJAX (Opcional pero recomendado para no recargar)
+        $('#formObservacion').on('submit', function(e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+            
+            // Deshabilitar botón para evitar doble clic
+            let btn = $(this).find('button[type="submit"]');
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+
+            $.ajax({
+                url: $(this).attr('action'),
+                type: 'POST',
+                data: formData,
+                success: function(response) {
+                    $('#modalObservacion').modal('hide');
+                    btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Registrar Observación');
+                    
+                    Swal.fire({
+                        title: '¡Observación Registrada!',
+                        text: 'La dependencia de origen ha sido notificada.',
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        // Recargamos la tabla DataTables para reflejar cambios si es necesario
+                        $('#datatablesS').DataTable().ajax.reload();
+                    });
+                },
+                error: function(xhr) {
+                    btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Registrar Observación');
+                    Swal.fire('Error', 'No se pudo registrar la observación. Intente nuevamente.', 'error');
+                }
+            });
         });
     </script>
 @stop

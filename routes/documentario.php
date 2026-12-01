@@ -16,6 +16,7 @@ use App\Http\Controllers\documentario\pagos;
 use App\Http\Controllers\documentario\resoluciones;
 use App\Http\Controllers\Admin\OficinaController;
 use App\Http\Controllers\ReporteUsuariosController;
+use App\Http\Controllers\documentario\ObservacionesController;
 
 
 Route::resource('users', UserController::class)->names('admin.users');
@@ -84,5 +85,12 @@ Route::get('/datos', [mesaPartes::class, 'datos'])->name('datos.docu');
 Route::post('/usuario/toggle-permiso-asistentes', [mesaPartes::class, 'togglePermisoAsistentes'])->name('usuario.togglePermiso');
 Route::post('/usuario/actualizar-logo-depen', [mesaPartes::class, 'actualizarLogoDependencia'])->name('usuario.actualizarLogo');
 // Route::get('/buscarPersonalPorDependencia/{id_dependencia}', [mesaPartes::class, 'buscarPersonalPorDependencia'])->name('documentario.buscarPersonalDependencia');
+Route::post('/observacion/registrar', [bandeja::class, 'registrarObservacion'])->name('observacion.registrar');
+
+// Rutas de Observaciones
+
+Route::get('/', [ObservacionesController::class, 'index'])->name('observaciones.index');
+Route::get('/detalle/{id}', [ObservacionesController::class, 'detalle'])->name('observaciones.detalle');
+Route::post('/subsanar', [ObservacionesController::class, 'subsanar'])->name('observaciones.subsanar');
 
 

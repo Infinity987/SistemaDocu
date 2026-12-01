@@ -1,13 +1,14 @@
 @if ($estado === 1)
     <div class="d-grid gap-2 d-md-flex justify-content-md-center" aria-label="Basic mixed styles example">
-        <form
-            action="{{ route('documentario.bandeja.recibir', ['idtipo_estado' => 2, 'iddocument' => $iddocument, 'movimient' => $movimient, 'iddependencias_emior' => $iddependencias_emior]) }}"
-            method="get">
-            <button type="submit" class="btn btn-block bg-gradient-success btn-sm" data-toggle="modal"
-                data-target="#editardocu">
-                <i class="fas fa-check"></i>----ua
-            </button>
-        </form>
+        {{-- ✅ BOTÓN ACTUALIZADO PARA INTERCEPTAR CON SWEETALERT --}}
+        <a href="{{ route('documentario.bandeja.recibir', ['idtipo_estado' => 2, 'iddocument' => $iddocument, 'movimient' => $movimient, 'iddependencias_emior' => $iddependencias_emior]) }}" 
+           class="btn btn-block bg-gradient-success btn-sm btn-recepcionar"
+           data-id="{{ $iddocument }}"
+           data-movimiento="{{ $movimient }}"
+           data-emisor="{{ $iddependencias_emior }}"
+           title="Recepcionar u Observar documento">
+            <i class="fas fa-check me-1"></i> Recepcionar
+        </a>
     </div>
 @elseif ($estado === 2)
     <div class="d-grid gap-2 d-md-flex justify-content-md-center">
