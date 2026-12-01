@@ -55,7 +55,8 @@
                         window.addEventListener('load', function() {
                             setTimeout(function() {
                                 const link = document.createElement('a');
-                                link.href = "{{ asset('documentos/documentos_director_pdf/' . basename(session('pdf_descargar'))) }}";
+                                link.href =
+                                    "{{ asset('documentos/documentos_director_pdf/' . basename(session('pdf_descargar'))) }}";
                                 link.download = "{{ basename(session('pdf_descargar')) }}";
                                 document.body.appendChild(link);
                                 link.click();
@@ -75,7 +76,8 @@
                             </h5>
                             <p class="mb-0 text-dark">
                                 El sistema ha guardado el documento y descargado el PDF automáticamente.
-                                Ahora haz clic en el botón para abrir Gmail, <strong>arrastra el archivo PDF descargado</strong> y presiona Enviar.
+                                Ahora haz clic en el botón para abrir Gmail, <strong>arrastra el archivo PDF descargado</strong>
+                                y presiona Enviar.
                             </p>
                         </div>
                         <a href="{{ session('gmail_link') }}" target="_blank" class="btn btn-danger btn-lg shadow-sm">
@@ -140,11 +142,15 @@
                                                 <th class="text-center align-middle"><i class="fas fa-id-card"></i><br>PARA:
                                                 </th>
                                                 <th class="text-center align-middle"><i class="fas fa-user"></i><br>DE:</th>
-                                                <th class="text-center align-middle"><i class="fas fa-user"></i><br>RECEPCIONADO POR:</th>
+                                                <th class="text-center align-middle"><i class="fas fa-user"></i><br>RECEPCIONADO
+                                                    POR:</th>
                                                 <th class="text-center align-middle"><i
                                                         class="fas fa-comment-alt"></i><br>MOTIVO</th>
                                                 <!-- <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>PDF</th> -->
-                                                <th class="text-center align-middle"><i class="fas fa-paperclip"></i><br>ARCHIVOS</th>
+                                                <th class="text-center align-middle"><i
+                                                        class="fas fa-paperclip"></i><br>ARCHIVOS</th>
+                                                <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>ENTREGA:
+                                                </th>
                                                 <th class="text-center align-middle"><i class="fas fa-cogs"></i><br>ACCIONES
                                                 </th>
                                             </tr>
@@ -305,28 +311,30 @@
     </div>
 
     <!-- Modal de Historial de Archivos -->
-<div class="modal fade" id="modalHistorialArchivos" tabindex="-1" aria-labelledby="modalHistorialLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="modalHistorialLabel">
-                    <i class="fas fa-history me-2"></i> Historial de Archivos del Expediente
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" id="modalHistorialBody">
-                <!-- Aquí se inyectará la lista de PDFs con JS -->
-                <div class="text-center py-4">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <p class="mt-2">Cargando archivos...</p>
+    <div class="modal fade" id="modalHistorialArchivos" tabindex="-1" aria-labelledby="modalHistorialLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalHistorialLabel">
+                        <i class="fas fa-history me-2"></i> Historial de Archivos del Expediente
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <div class="modal-body" id="modalHistorialBody">
+                    <!-- Aquí se inyectará la lista de PDFs con JS -->
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2">Cargando archivos...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
 @stop
 
@@ -424,66 +432,6 @@
 
     <script>
         let dependenciaId = {{ $depen }};
-        // document.addEventListener("DOMContentLoaded", function() {
-        //     Echo.private('dependencia.' + dependenciaId)
-        //         .listen('.DocumentoRecibido', (e) => {
-        //             const Toast = Swal.mixin({
-        //                 toast: true,
-        //                 position: "top-end",
-        //                 showConfirmButton: false,
-        //                 timer: 3000,
-        //                 timerProgressBar: true,
-        //                 didOpen: (toast) => {
-        //                     toast.onmouseenter = Swal.stopTimer;
-        //                     toast.onmouseleave = Swal.resumeTimer;
-        //                     var audio = new Audio('{{ asset('sound/noti.mp3') }}'); // Ruta sonido
-        //                     audio.play();
-        //                 },
-        //                 didClose: () => {
-        //                     $('#badge-alerts').text(e.cont_estados[0].cont_estado == 0 ? '' : e
-        //                         .cont_estados[0].cont_estado);
-        //                     $('#badgeNotificaciones1').text(e.cont_estados[0].cont_estado == 0 ?
-        //                         '' : e.cont_estados[0]
-        //                         .cont_estado);
-        //                     $('#badgeNotificaciones2').text(e.cont_estados[1].cont_estado == 0 ?
-        //                         '' : e.cont_estados[1]
-        //                         .cont_estado);
-        //                     $('#badgeNotificaciones3').text(e.cont_estados[2].cont_estado == 0 ?
-        //                         '' : e.cont_estados[2]
-        //                         .cont_estado);
-        //                     // $('#badgeVerde').text(e.cont_fechas[0].verde);
-        //                     // $('#badgeAmarillo').text(e.cont_fechas[0].amarillo);
-        //                     // $('#badgeRojo').text(e.cont_fechas[0].rojo);
-        //                     console.log('recargar datatable ahora peroj jjjjj');
-
-        //                     $('#datatablesS').DataTable().ajax.reload();
-        //                 }
-        //             });
-
-        //             Toast.fire({
-        //                 icon: "success",
-        //                 title: "Nuevo documento recibido"
-        //             });
-        //         });
-        // });
-
-        // document.addEventListener("DOMContentLoaded", function() {
-        //     Echo.private('dependencia.' + dependenciaId)
-        //         .listen('.editarDocumento', (e) => {
-        //             $('#badge-alerts').text(e.cont_estados[0].cont_estado == 0 ? '' : e.cont_estados[0]
-        //                 .cont_estado);
-        //             $('#badgeNotificaciones1').text(e.cont_estados[0].cont_estado == 0 ? '' : e.cont_estados[0]
-        //                 .cont_estado);
-        //             $('#badgeNotificaciones2').text(e.cont_estados[1].cont_estado == 0 ? '' : e.cont_estados[1]
-        //                 .cont_estado);
-        //             $('#badgeNotificaciones3').text(e.cont_estados[2].cont_estado == 0 ? '' : e.cont_estados[2]
-        //                 .cont_estado);
-        //             $('#badgeVerde').text(e.cont_fechas[0].verde);
-        //             $('#badgeAmarillo').text(e.cont_fechas[0].amarillo);
-        //             $('#badgeRojo').text(e.cont_fechas[0].rojo);
-        //             $('#datatablesS').DataTable().ajax.reload();
-        //         });
-        // });
 
         document.addEventListener('DOMContentLoaded', function() {
             const entregaOpciones = document.getElementById('entregaOpciones');
@@ -786,41 +734,57 @@
                         }
                     },
                     // {
-                       //  data: "nombrepdf",
-                        // name: "nombrepdf",
-                       //  render: function(data) {
-                          //   if (data) {
-                             //    return `
-                                // <a href="/documentos/documentos_director_pdf/${data}" target="_blank"
-                                   //  class="btn btn-sm btn-outline-danger" title="Ver PDF">
-                                    // <i class="fas fa-file-pdf"></i>
-                                 //</a>`;
-                           //  } else {
-                                // return `<span class="text-muted">-</span>`;
-                           //  }
-                        // }
+                    //  data: "nombrepdf",
+                    // name: "nombrepdf",
+                    //  render: function(data) {
+                    //   if (data) {
+                    //    return `
+                // <a href="/documentos/documentos_director_pdf/${data}" target="_blank"
+                //  class="btn btn-sm btn-outline-danger" title="Ver PDF">
+                // <i class="fas fa-file-pdf"></i>
+                //</a>`;
+                    //  } else {
+                    // return `<span class="text-muted">-</span>`;
+                    //  }
+                    // }
                     // },
-                     {
-                    data: "historial_pdfs",
-                    className: "text-center",
-                    render: function(data, type, row) {
-                        if (!data) return '<span class="text-muted">-</span>';
-                        
-                        let pdfs = JSON.parse(data);
-                        if (pdfs.length === 0) return '<span class="text-muted">-</span>';
+                    {
+                        data: "historial_pdfs",
+                        className: "text-center",
+                        render: function(data, type, row) {
+                            if (!data) return '<span class="text-muted">-</span>';
 
-                        // Codificamos los datos para pasarlos de forma segura al botón
-                        let filesData = encodeURIComponent(JSON.stringify(pdfs));
-                        
-                        return `
-                            <button type="button" class="btn btn-sm btn-outline-primary btn-ver-historial" 
-                                    data-pdfs="${filesData}" 
+                            let pdfs = JSON.parse(data);
+                            if (pdfs.length === 0) return '<span class="text-muted">-</span>';
+
+                            // Codificamos los datos para pasarlos de forma segura al botón
+                            let filesData = encodeURIComponent(JSON.stringify(pdfs));
+
+                            return `
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-ver-historial"
+                                    data-pdfs="${filesData}"
                                     data-exp="${row.num_exp}">
                                 <i class="fas fa-folder-open me-1"></i> Ver Archivos (${pdfs.length})
                             </button>
                         `;
-                    }
-                },
+                        }
+                    },
+                    {
+                        data: "tipo_pdf",
+                        name: 'tipo_pdf',
+                        render: function(data, type, row) {
+                            if (type !== 'display') return data;
+
+                            let opciones = {
+                                1: '<span class="badge badge-warning">📦 Solo Físico</span>',
+                                2: '<span class="badge badge-info">💻 Solo Virtual</span>',
+                                3: '<span class="badge badge-success">🔄 Mixto</span>'
+                            };
+
+                            return opciones[data] ??
+                                '<span class="badge badge-secondary">Sin especificar</span>';
+                        }
+                    },
                     {
                         data: "btn"
                     }
@@ -904,6 +868,13 @@
                     },
                     {
                         targets: 10,
+                        width: "5%",
+                        createdCell: function(td) {
+                            $(td).css('background-color', "#f19e402f");
+                        }
+                    },
+                    {
+                        targets: 11,
                         width: "5%",
                         createdCell: function(td) {
                             $(td).css('background-color', "#f19e402f");
@@ -993,12 +964,12 @@
                     </div>
                 </div>
             `;
+            });
+
+            html += `</div>`;
+
+            $('#modalHistorialBody').html(html);
+            $('#modalHistorialArchivos').modal('show');
         });
-        
-        html += `</div>`;
-        
-        $('#modalHistorialBody').html(html);
-        $('#modalHistorialArchivos').modal('show');
-    });
-</script>
+    </script>
 @stop
