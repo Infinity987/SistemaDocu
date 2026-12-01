@@ -948,6 +948,7 @@
 
     <script>
     // Lógica para abrir y llenar el modal de historial
+        // Lógica para abrir y llenar el modal de historial
     $(document).on('click', '.btn-ver-historial', function() {
         let pdfs = JSON.parse(decodeURIComponent($(this).data('pdfs')));
         let expActual = $(this).data('exp');
@@ -956,21 +957,41 @@
         html += `<div class="list-group">`;
 
         pdfs.forEach((pdf, index) => {
-            // El primero es el actual (verde), los demás son antecedentes (gris)
+            // 1. Determinar el color y etiqueta del badge principal
             let badgeClass = (index === 0) ? 'bg-success' : 'bg-secondary';
-            let label = (index === 0) ? '📄 Documento Actual' : `📂 Antecedente (Exp. ${pdf.exp})`;
+            let label = (index === 0) ? '📄 Documento Actual' : `📂 Antecedente`;
             
+            // 2. Traducir el tipo de entrega a texto e icono
+            let tipoTexto = 'No especificado';
+            let tipoIcon = '❓';
+            if (pdf.tipo_entrega == 1) { tipoTexto = 'Solo Físico'; tipoIcon = '📦'; }
+            else if (pdf.tipo_entrega == 2) { tipoTexto = 'Solo Virtual'; tipoIcon = '💻'; }
+            else if (pdf.tipo_entrega == 3) { tipoTexto = 'Mixto'; tipoIcon = '🔄'; }
+
+            // 3. Construir el HTML de cada tarjeta
             html += `
-                <a href="/documentos/documentos_director_pdf/${pdf.file}" target="_blank" 
-                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
-                    <div>
-                        <strong class="d-block text-dark">${label}</strong>
-                        <small class="text-muted"><i class="fas fa-file me-1"></i> ${pdf.file}</small>
+                <div class="list-group-item p-3 mb-2 border rounded shadow-sm">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="badge ${badgeClass} me-2">${label}</span>
+                            <span class="badge bg-light text-dark border me-2">${tipoIcon} ${tipoTexto}</span>
+                            <strong class="text-dark">Exp. ${pdf.exp}</strong>
+                        </div>
+                        <a href="/documentos/documentos_director_pdf/${pdf.file}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i> Ver PDF
+                        </a>
                     </div>
-                    <span class="badge ${badgeClass} rounded-pill px-3 py-2">
-                        <i class="fas fa-eye me-1"></i> Ver PDF
-                    </span>
-                </a>
+                    
+                    <!-- Recuadro de Recomendación -->
+                    <div class="bg-light p-3 rounded border-start border-4 border-info">
+                        <small class="text-muted fw-bold d-block mb-1">
+                            <i class="fas fa-comment-dots me-1"></i> Recomendación / Observación:
+                        </small>
+                        <p class="mb-0 text-dark small" style="white-space: pre-wrap; line-height: 1.5;">
+                            ${pdf.recomendacion}
+                        </p>
+                    </div>
+                </div>
             `;
         });
         

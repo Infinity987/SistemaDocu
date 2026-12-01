@@ -193,160 +193,7 @@ class bandeja extends Controller
             }
         }
 
-        // if (session('dependencia_id') == 2) {
-        //     $id_users = Auth::user()->id;
-        //     $depen = session('dependencia_id');
-        //     $rol = DB::connection('mysql_documentario')->table('dependencias')->where('iddependencias', $depen)->first();
-
-        //     if ($idtipo_estado == 1) {
-        //         $query = DB::connection('mysql_documentario')->select('
-        //         SELECT
-        //             movimiento.idmovimiento AS movimient,movimiento.iddocumentos AS iddocument,iddependencias_emior,dependencias.nombre_dependencia AS nom_emiso,
-        //             iddependencias_receptor,fecha_de_envio,fecha_de_recepcion,documentos.numero_de_exp AS num_exp,documentos.asunto AS asunt,
-        //             documentos.folio AS foli,documentos.idtipo_documento AS tipo_docu,documentos.iddetalle_tramite AS deta_trami,
-        //             detalle_tramite.nombre_detalle_tramite AS nom_deta_trami,documentos.recomendacion AS recomend,
-        //             movimiento.idestado AS estado,documenpdf.nombre_del_documento AS nombrepdf, up.nombre AS nombre_doce
-        //         FROM movimiento
-        //         INNER JOIN documentos ON movimiento.iddocumentos = documentos.iddocumentos
-        //         LEFT JOIN documenpdf ON documentos.iddocumentos = documenpdf.iddocumentos
-        //         LEFT JOIN dependencias ON movimiento.iddependencias_emior = dependencias.iddependencias
-        //         LEFT JOIN detalle_tramite ON documentos.iddetalle_tramite = detalle_tramite.iddetalle_tramite
-        //         INNER JOIN gamnielb_sia.userprofile up ON documentos.id_user = up.id_users
-        //         WHERE id_user_receptor = ? AND idestado = ?
-        //         ORDER BY movimiento.fecha_de_envio DESC
-        //     ', [$id_users, $idtipo_estado]);
-        //     } else {
-        //         $query = DB::connection('mysql_documentario')->select('
-        //         SELECT
-        //             movimiento.idmovimiento AS movimient,movimiento.iddocumentos AS iddocument,
-        //             iddependencias_emior,
-        //             dependencias.nombre_dependencia AS nom_emiso,
-        //             iddependencias_receptor,
-        //             fecha_de_envio,
-        //             fecha_de_recepcion,
-        //             documentos.numero_de_exp AS num_exp,
-        //             documentos.asunto AS asunt,
-        //             documentos.folio AS foli,
-        //             documentos.idtipo_documento AS tipo_docu,
-        //             documentos.iddetalle_tramite AS deta_trami,
-        //             detalle_tramite.nombre_detalle_tramite AS nom_deta_trami,
-        //             documentos.recomendacion AS recomend,
-        //             movimiento.idestado AS estado,
-        //             documenpdf.nombre_del_documento AS nombrepdf,
-        //             up.nombre AS nombre_doce
-        //         FROM movimiento
-        //         INNER JOIN documentos ON movimiento.iddocumentos = documentos.iddocumentos
-        //         LEFT JOIN documenpdf ON documentos.iddocumentos = documenpdf.iddocumentos
-        //         LEFT JOIN dependencias ON movimiento.iddependencias_emior = dependencias.iddependencias
-        //         LEFT JOIN detalle_tramite ON documentos.iddetalle_tramite = detalle_tramite.iddetalle_tramite
-        //         INNER JOIN gamnielb_sia.userprofile up ON documentos.id_user = up.id_users
-        //         WHERE id_user_receptor = ? AND idestado = ?
-        //         ORDER BY movimiento.fecha_de_recepcion DESC
-        //     ', [$id_users, $idtipo_estado]);
-        //     }
-        // }
-
-        // if (session('dependencia_id') != 2) {
-        //     $usuario = Auth::user();
-        //     $depen = session('dependencia_id');
-        //     $rol = DB::connection('mysql_documentario')->table('dependencias')->where('iddependencias', $depen)->first();
-
-        //     if ($idtipo_estado == 1) {
-        //         $query = DB::connection('mysql_documentario')->select('
-        //         SELECT
-        //             u.dni,
-        //             movimiento.idmovimiento AS movimient,
-        //             movimiento.iddocumentos AS iddocument,
-        //             iddependencias_emior,
-        //             dependencias.nombre_dependencia AS nom_emiso,
-        //             iddependencias_receptor,
-        //             fecha_de_envio,
-        //             fecha_de_recepcion,
-        //             documentos.numero_de_exp AS num_exp,
-        //             documentos.asunto AS asunt,
-        //             documentos.folio AS foli,
-        //             documentos.idtipo_documento AS tipo_docu,
-        //             documentos.iddetalle_tramite AS deta_trami,
-        //             detalle_tramite.nombre_detalle_tramite AS nom_deta_trami,
-        //             documentos.recomendacion AS recomend,
-        //             movimiento.idestado AS estado,
-        //             documenpdf.nombre_del_documento AS nombrepdf,
-
-        //             -- Si encuentra el nombre en userprofile lo usa, si no, concatena los campos de postulante
-        //             COALESCE(
-        //                 up.nombre,
-        //                 CONCAT_WS(" ", pos.nombres_postulante, pos.apellidos_pater_postulante, pos.apellidos_mater_postulante)
-        //             ) AS nombre_doce
-
-        //         FROM movimiento
-        //         INNER JOIN documentos ON movimiento.iddocumentos = documentos.iddocumentos
-        //         LEFT JOIN documenpdf ON documentos.iddocumentos = documenpdf.iddocumentos
-        //         LEFT JOIN dependencias ON movimiento.iddependencias_emior = dependencias.iddependencias
-        //         LEFT JOIN detalle_tramite ON documentos.iddetalle_tramite = detalle_tramite.iddetalle_tramite
-
-        //         -- Camino 1: Docentes y Administrativos (SIA)
-        //         LEFT JOIN gamnielb_sia.userprofile up ON documentos.id_user = up.id_users
-
-        //         -- Camino 2: Postulantes (Admisión)
-        //         LEFT JOIN gamnielb_admision.users u ON documentos.id_user = u.id
-        //         LEFT JOIN gamnielb_admision.postulante pos ON u.dni = pos.idpostulante
-
-        //         WHERE iddependencias_receptor = ? AND idestado = ?
-        //         ORDER BY movimiento.fecha_de_envio DESC
-        //     ', [$emisor, $idtipo_estado]);
-        //     } else {
-        //         $query = DB::connection('mysql_documentario')->select('
-        //         SELECT
-        //             u.dni,
-        //             movimiento.idmovimiento AS movimient,
-        //             movimiento.iddocumentos AS iddocument,
-        //             iddependencias_emior,
-        //             dependencias.nombre_dependencia AS nom_emiso,
-        //             iddependencias_receptor,
-        //             fecha_de_envio,
-        //             fecha_de_recepcion,
-        //             documentos.numero_de_exp AS num_exp,
-        //             documentos.asunto AS asunt,
-        //             documentos.folio AS foli,
-        //             documentos.idtipo_documento AS tipo_docu,
-        //             documentos.iddetalle_tramite AS deta_trami,
-        //             detalle_tramite.nombre_detalle_tramite AS nom_deta_trami,
-        //             documentos.recomendacion AS recomend,
-        //             movimiento.idestado AS estado,
-        //             documenpdf.nombre_del_documento AS nombrepdf,
-
-        //             -- Si encuentra el nombre en userprofile lo usa, si no, concatena los campos de postulante
-        //             COALESCE(
-        //                 up.nombre,
-        //                 CONCAT_WS(" ", pos.nombres_postulante, pos.apellidos_pater_postulante, pos.apellidos_mater_postulante)
-        //             ) AS nombre_doce
-
-        //         FROM movimiento
-        //         INNER JOIN documentos ON movimiento.iddocumentos = documentos.iddocumentos
-        //         LEFT JOIN documenpdf ON documentos.iddocumentos = documenpdf.iddocumentos
-        //         LEFT JOIN dependencias ON movimiento.iddependencias_emior = dependencias.iddependencias
-        //         LEFT JOIN detalle_tramite ON documentos.iddetalle_tramite = detalle_tramite.iddetalle_tramite
-
-        //         -- Camino 1: Docentes y Administrativos (SIA)
-        //         LEFT JOIN gamnielb_sia.userprofile up ON documentos.id_user = up.id_users
-
-        //         -- Camino 2: Postulantes (Admisión)
-        //         LEFT JOIN gamnielb_admision.users u ON documentos.id_user = u.id
-        //         LEFT JOIN gamnielb_admision.postulante pos ON u.dni = pos.idpostulante
-
-        //         WHERE iddependencias_receptor = ? AND idestado = ?
-        //         ORDER BY movimiento.fecha_de_recepcion DESC
-        //     ', [$emisor, $idtipo_estado]);
-        //     }
-        // }
-
-
-
-        //             WHERE iddependencias_receptor = ? AND idestado = ? AND movimiento.id_user_receptor = ?
-        //     ORDER BY movimiento.fecha_de_recepcion DESC
-        // ', [$emisor, $idtipo_estado, Auth::user()->id]);
-
-
+    
                 if (request()->ajax()) {
             return DataTables::of($query)
                 ->addColumn('historial_pdfs', function ($row) {
@@ -358,14 +205,17 @@ class bandeja extends Controller
                         $doc = DB::connection('mysql_documentario')->table('documentos')
                             ->leftJoin('documenpdf', 'documentos.iddocumentos', '=', 'documenpdf.iddocumentos')
                             ->where('documentos.iddocumentos', $currentId)
-                            ->select('documentos.numero_de_exp', 'documentos.iddocumento_referencia', 'documenpdf.nombre_del_documento')
+                            ->select('documentos.numero_de_exp', 'documentos.iddocumento_referencia','documentos.recomendacion', 'documenpdf.nombre_del_documento','documenpdf.tipo_pdf')
                             ->first();
 
                         if ($doc && $doc->nombre_del_documento) {
                             $pdfs[] = [
                                 'exp'   => $doc->numero_de_exp ?? 'S/N',
                                 'file'  => $doc->nombre_del_documento,
-                                'label' => ($i === 0) ? 'Documento Actual' : 'Antecedente'
+                                'label' => ($i === 0) ? 'Documento Actual' : 'Antecedente',
+                                'recomendacion' => $doc->recomendacion ?? 'Sin recomendaciones registradas para este paso.', // ✅ ¡AQUÍ ESTABA EL FALTANTE!
+                                'tipo_entrega'  => $doc->tipo_pdf ?? 1 // ✅ ¡Y AQUÍ TAMBIÉN!
+
                             ];
                         }
 
