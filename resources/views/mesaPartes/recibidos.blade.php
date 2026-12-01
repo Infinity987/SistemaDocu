@@ -146,8 +146,10 @@
                                                     POR:</th>
                                                 <th class="text-center align-middle"><i
                                                         class="fas fa-comment-alt"></i><br>MOTIVO</th>
-                                                <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>PDF</th>
-                                                <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>Entrega:
+                                                <!-- <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>PDF</th> -->
+                                                <th class="text-center align-middle"><i
+                                                        class="fas fa-paperclip"></i><br>ARCHIVOS</th>
+                                                <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>ENTREGA:
                                                 </th>
                                                 <th class="text-center align-middle"><i class="fas fa-cogs"></i><br>ACCIONES
                                                 </th>
@@ -303,6 +305,32 @@
                             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Historial de Archivos -->
+    <div class="modal fade" id="modalHistorialArchivos" tabindex="-1" aria-labelledby="modalHistorialLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalHistorialLabel">
+                        <i class="fas fa-history me-2"></i> Historial de Archivos del Expediente
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalHistorialBody">
+                    <!-- Aquí se inyectará la lista de PDFs con JS -->
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2">Cargando archivos...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
         </div>
@@ -705,19 +733,40 @@
                             return '<p> ' + data + '</p>';
                         }
                     },
+                    // {
+                    //  data: "nombrepdf",
+                    // name: "nombrepdf",
+                    //  render: function(data) {
+                    //   if (data) {
+                    //    return `
+                // <a href="/documentos/documentos_director_pdf/${data}" target="_blank"
+                //  class="btn btn-sm btn-outline-danger" title="Ver PDF">
+                // <i class="fas fa-file-pdf"></i>
+                //</a>`;
+                    //  } else {
+                    // return `<span class="text-muted">-</span>`;
+                    //  }
+                    // }
+                    // },
                     {
-                        data: "nombrepdf",
-                        name: "nombrepdf",
-                        render: function(data) {
-                            if (data) {
-                                return `
-                                <a href="/documentos/documentos_director_pdf/${data}" target="_blank"
-                                    class="btn btn-sm btn-outline-danger" title="Ver PDF">
-                                    <i class="fas fa-file-pdf"></i>
-                                </a>`;
-                            } else {
-                                return `<span class="text-muted">-</span>`;
-                            }
+                        data: "historial_pdfs",
+                        className: "text-center",
+                        render: function(data, type, row) {
+                            if (!data) return '<span class="text-muted">-</span>';
+
+                            let pdfs = JSON.parse(data);
+                            if (pdfs.length === 0) return '<span class="text-muted">-</span>';
+
+                            // Codificamos los datos para pasarlos de forma segura al botón
+                            let filesData = encodeURIComponent(JSON.stringify(pdfs));
+
+                            return `
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-ver-historial"
+                                    data-pdfs="${filesData}"
+                                    data-exp="${row.num_exp}">
+                                <i class="fas fa-folder-open me-1"></i> Ver Archivos (${pdfs.length})
+                            </button>
+                        `;
                         }
                     },
                     {
@@ -865,6 +914,42 @@
             const dependencia = button.data('dependencia');
             // Opcional: asignarlo a un campo oculto dentro del modal
             $(this).find('input[name="iddocument"]').val(iddocument);
+        });
+    </script>
+
+    <script>
+        // Lógica para abrir y llenar el modal de historial
+        $(document).on('click', '.btn-ver-historial', function() {
+            let pdfs = JSON.parse(decodeURIComponent($(this).data('pdfs')));
+            let expActual = $(this).data('exp');
+
+            let html =
+                `<p class="text-muted mb-3">Expediente actual: <strong class="text-primary">${expActual}</strong></p>`;
+            html += `<div class="list-group">`;
+
+            pdfs.forEach((pdf, index) => {
+                // El primero es el actual (verde), los demás son antecedentes (gris)
+                let badgeClass = (index === 0) ? 'bg-success' : 'bg-secondary';
+                let label = (index === 0) ? '📄 Documento Actual' : `📂 Antecedente (Exp. ${pdf.exp})`;
+
+                html += `
+                <a href="/documentos/documentos_director_pdf/${pdf.file}" target="_blank"
+                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <strong class="d-block text-dark">${label}</strong>
+                        <small class="text-muted"><i class="fas fa-file me-1"></i> ${pdf.file}</small>
+                    </div>
+                    <span class="badge ${badgeClass} rounded-pill px-3 py-2">
+                        <i class="fas fa-eye me-1"></i> Ver PDF
+                    </span>
+                </a>
+            `;
+            });
+
+            html += `</div>`;
+
+            $('#modalHistorialBody').html(html);
+            $('#modalHistorialArchivos').modal('show');
         });
     </script>
 @stop

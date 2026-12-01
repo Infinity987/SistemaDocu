@@ -351,8 +351,40 @@ class bandeja extends Controller
         // ', [$emisor, $idtipo_estado, Auth::user()->id]);
 
 
-        if (request()->ajax()) {
-            return datatables::of($query)->addColumn('btn', 'mesaPartes.butons_bandeja')->rawColumns(['btn'])->toJson();
+                if (request()->ajax()) {
+            return DataTables::of($query)
+                ->addColumn('historial_pdfs', function ($row) {
+                    $pdfs = [];
+                    $currentId = $row->iddocument;
+
+                    // Rastreamos hacia atrás hasta 5 niveles (suficiente para cualquier flujo)
+                    for ($i = 0; $i < 5; $i++) {
+                        $doc = DB::connection('mysql_documentario')->table('documentos')
+                            ->leftJoin('documenpdf', 'documentos.iddocumentos', '=', 'documenpdf.iddocumentos')
+                            ->where('documentos.iddocumentos', $currentId)
+                            ->select('documentos.numero_de_exp', 'documentos.iddocumento_referencia', 'documenpdf.nombre_del_documento')
+                            ->first();
+
+                        if ($doc && $doc->nombre_del_documento) {
+                            $pdfs[] = [
+                                'exp'   => $doc->numero_de_exp ?? 'S/N',
+                                'file'  => $doc->nombre_del_documento,
+                                'label' => ($i === 0) ? 'Documento Actual' : 'Antecedente'
+                            ];
+                        }
+
+                        // Si no hay más referencias, rompemos el bucle
+                        if (!$doc || !$doc->iddocumento_referencia) {
+                            break;
+                        }
+                        $currentId = $doc->iddocumento_referencia;
+                    }
+
+                    return json_encode($pdfs);
+                })
+                ->addColumn('btn', 'mesaPartes.butons_bandeja')
+                ->rawColumns(['btn', 'historial_pdfs']) // ✅ Agregamos la nueva columna aquí
+                ->toJson();
         }
     }
 

@@ -56,10 +56,34 @@ public $agregarReferencia = false;
     public $egresadosSeleccionadosInfo = [];
 public $mensajeErrorJefe = null;
 
-  public function updated($property, $value)
+     // ✅ Método auxiliar para saber si el tipo seleccionado es Visto Bueno
+    public function esVistoBueno()
+    {
+        $tipo = collect($this->tiposDocumento)->firstWhere('idtipo_documento', $this->idTipoDocumento);
+        // Ajusta 'v.b' o 'visto bueno' según cómo lo hayas escrito exactamente en tu BD
+        return $tipo && (str_contains(strtolower($tipo->nombre_documento), 'v.b') || str_contains(strtolower($tipo->nombre_documento), 'visto bueno'));
+    }
+
+    public function updated($property, $value)
     {
         if ($property === 'idTipoDocumento') {
             $this->calcularCorrelativo($value);
+            
+            // ✅ NUEVO: Si es Visto Bueno, heredamos el asunto del documento original
+            if ($this->esVistoBueno()) {
+                $asuntoOriginal = DB::connection('mysql_documentario')
+                    ->table('documentos')
+                    ->where('iddocumentos', $this->iddocument)
+                    ->value('asunto');
+                
+                if ($asuntoOriginal) {
+                    // Opcional: Agregamos un prefijo para que quede clarísimo que es un V.B
+                    $this->asunto = "VISTO BUENO: " . $asuntoOriginal;
+                }
+            } else {
+                // Si cambia a otro tipo de documento (ej. Oficio), limpiamos el asunto para que lo escriba
+                // $this->asunto = ''; 
+            }
         }
         
         // 👇 Búsqueda en tiempo real para docentes
@@ -72,6 +96,8 @@ public $mensajeErrorJefe = null;
             $this->buscarEgresados();
         }
     }
+
+    
 
 public function calcularCorrelativo($value = null)
 {
@@ -314,8 +340,8 @@ public function buscarDocentes()
                 'folio'                  => $this->folio,
                 'estado_actu'            => 1,
                 'est_firma'              => 1,
-                'correo'                 => $this->entidad_externa_correo, // ✅ Historial
-                'celular'                => $this->entidad_externa_celular, // ✅ Historial
+                'correo'                 => !empty($this->entidad_externa_correo) ? $this->entidad_externa_correo : null,
+                'celular'                => !empty($this->entidad_externa_celular) ? $this->entidad_externa_celular : null,
             ]);
 
             // ✅ 4. ACTUALIZAR MOVIMIENTO ORIGINAL A FINALIZADO (Estado 3)
