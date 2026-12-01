@@ -50,6 +50,7 @@
         @endif
 
     </div>
+    @include('partials.alertas-documentos')
 @stop
 
 @section('adminlte_js')
@@ -65,7 +66,6 @@
             const userId = "{{ auth()->id() }}";
             const depenId = "{{ session('dependencia_id') }}";
             const activeRole = "{{ session('active_role_name') }}";
-            console.log(depenId);
 
             if (!userId || typeof Echo === 'undefined') return;
 

@@ -104,7 +104,7 @@
                         <div class="col-5">
                             <select name="tipo_usuario[{{ $role->id }}]" class="form-control form-control-sm sel-tipo"
                                 data-rol="{{ $role->id }}" {{ $tieneRol ? '' : 'disabled' }}>
-                                <option value="1" {{ $tipoActual == 1 ? 'selected' : '' }}>Asistente</option>
+                                <option value="1" {{ $tipoActual == 1 ? 'selected' : '' }}>Apoyo</option>
                                 <option value="2" {{ $tipoActual == 2 ? 'selected' : '' }}>Jefe</option>
                             </select>
                         </div>

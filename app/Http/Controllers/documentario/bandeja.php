@@ -98,7 +98,7 @@ class bandeja extends Controller
 
                 -- Camino 2 QUIEN RECEPCIONO: postulantes/alumnos/egresados
                 LEFT JOIN gamnielb_admision.users u3 ON movimiento.id_user_recep_docu = u3.id
-                LEFT JOIN gamnielb_admision.postulante pos3 ON u3.dni = pos2.idpostulante
+                LEFT JOIN gamnielb_admision.postulante pos3 ON u3.dni = pos3.idpostulante
 
                 WHERE iddependencias_receptor = ? AND idestado = ?';
 
@@ -160,11 +160,12 @@ class bandeja extends Controller
 
                 -- Camino 2 QUIEN RECEPCIONO: postulantes/alumnos/egresados
                 LEFT JOIN gamnielb_admision.users u3 ON movimiento.id_user_recep_docu = u3.id
-                LEFT JOIN gamnielb_admision.postulante pos3 ON u3.dni = pos2.idpostulante
+                LEFT JOIN gamnielb_admision.postulante pos3 ON u3.dni = pos3.idpostulante
 
                 WHERE iddependencias_receptor = ? AND idestado = ?';
 
-        if (session('dependencia_id') == 2 || session('dependencia_id') == 4) {
+        if (session('dependencia_id') == 2 || session('dependencia_id') == 4 || session('dependencia_id') == 5) {
+            // dd(session('dependencia_id'));
 
             $id_users = Auth::user()->id;
             $depen = session('dependencia_id');
@@ -180,7 +181,7 @@ class bandeja extends Controller
             }
         }
 
-        if (session('dependencia_id') != 2 and session('dependencia_id') != 4) {
+        if (session('dependencia_id') != 2 and session('dependencia_id') != 4 and session('dependencia_id') != 5) {
             $usuario = Auth::user();
             $depen = session('dependencia_id');
             $rol = DB::connection('mysql_documentario')->table('dependencias')->where('iddependencias', $depen)->first();

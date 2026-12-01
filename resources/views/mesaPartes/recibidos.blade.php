@@ -29,7 +29,7 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-sm-6">
-                            <h1><i class="fas fa-sign-in-alt"></i> <i class="fas fa-inbox"></i> -- BANDEJA DOCUMENTARIA</h1>
+                            <h1><i class="fas fa-sign-in-alt"></i> <i class="fas fa-inbox"></i> --| BANDEJA DOCUMENTARIA</h1>
                             </h1>
                         </div>
                         <div class="col-sm-6">
@@ -46,8 +46,8 @@
 
 @section('content')
     @canany(['documentario.mesapar.bandeja', 'alumno.matricula.index', 'docente.index'])
-        <div class="container-fluid">     
-           
+        <div class="container-fluid">
+
             @if (session()->has('gmail_link'))
                 {{-- 1. Script para auto-descargar el PDF apenas cargue la página --}}
                 @if (session()->has('pdf_descargar') && file_exists(session('pdf_descargar')))
@@ -74,7 +74,7 @@
                                 <i class="fas fa-check-circle me-2"></i> ¡Documento Registrado con Éxito!
                             </h5>
                             <p class="mb-0 text-dark">
-                                El sistema ha guardado el documento y descargado el PDF automáticamente. 
+                                El sistema ha guardado el documento y descargado el PDF automáticamente.
                                 Ahora haz clic en el botón para abrir Gmail, <strong>arrastra el archivo PDF descargado</strong> y presiona Enviar.
                             </p>
                         </div>
@@ -84,7 +84,7 @@
                     </div>
                 </div>
             @endif
- 
+
             <div class="row">
                 <input type="hidden" id="emisor" name="emisor" value ="{{ $depen }}">
                 {{--    TABLE    --}}
