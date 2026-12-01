@@ -84,7 +84,7 @@
                                                                 <option value="5">Memorándum</option>
                                                                 <option value="6">Memorándum Multi.</option>
                                                                 <option value="7">Resoluciones</option>
-                                                                <option value="8">Otros</option>
+                                                                <option value="8">V.B</option>
                                                             </select>
                                                             <span id="tipo_documento_error" class="text-danger"></span>
                                                         </div>

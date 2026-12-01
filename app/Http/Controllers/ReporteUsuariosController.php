@@ -60,7 +60,7 @@ public function index()
         foreach ($oficinasReales as $dep) {
             $oficinasUsuario[] = [
                 'nombre'       => $mapaOficinas[$dep->dependencia_id] ?? 'Oficina Desconocida (ID: ' . $dep->dependencia_id . ')',
-                'tipo'         => $dep->tipo_usuario == 2 ? 'Jefe' : 'Asistente',
+                'tipo'         => $dep->tipo_usuario == 2 ? 'Jefe' : 'Apoyo',
                 'tiene_base'   => $tienePersonalBase,
             ];
         }

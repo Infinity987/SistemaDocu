@@ -59,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
                 ->where('estado', 1)
                 ->value('tipo_usuario');
 
-            $tipo_usuario = [1 => 'Asistente', 2 => 'Jefe del área'][(int) $tipo] ?? 'Sin asignar';
+            $tipo_usuario = [1 => 'Apoyo', 2 => 'Jefe del área'][(int) $tipo] ?? 'Sin asignar';
 
             if (in_array($activeRole, ['alumno', 'egresado', 'postulante'])) {
                 $nom_usu = DB::table('postulante')

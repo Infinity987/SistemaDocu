@@ -7,6 +7,7 @@ use App\Http\Controllers\RoleSelectionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\documentario\SeguimientoController;
+use App\Http\Controllers\documentario\AlertaController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -40,6 +41,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 // routes/web.php
 Route::get('/seguimiento', [SeguimientoController::class, 'index'])->name('seguimiento.documento');
 route::get('/searchDocu/search', [SeguimientoController::class, 'search'])->name('seguimiento.numex');
+
+Route::get('/verificar-alertas-documentos', [AlertaController::class, 'verificarAlertas'])->name('verificar.alertas');
+
 
 // Route::get('/home', function(){
 //     $user = auth()->user();
