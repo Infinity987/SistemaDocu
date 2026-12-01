@@ -13,41 +13,56 @@ class ObservacionesController extends Controller
     /**
      * Muestra la lista de documentos observados dirigidos a la dependencia del usuario
      */
-    public function index()
-    {
-        $depen = session('dependencia_id');
-        $usuario = Auth::user();
-        $rol = DB::connection('mysql_documentario')->table('dependencias')
-            ->where('iddependencias', $depen)
-            ->first();
+   public function index()
+{
+    $depen = session('dependencia_id');
+    $usuario = Auth::user();
+    $rol = DB::connection('mysql_documentario')->table('dependencias')
+        ->where('iddependencias', $depen)
+        ->first();
 
-        // Consulta: Traer todas las observaciones pendientes dirigidas a esta dependencia
-        $observaciones = DB::connection('mysql_documentario')
-            ->table('observaciones_documentos as obs')
-            ->join('documentos as doc', 'obs.iddocumentos', '=', 'doc.iddocumentos')
-            ->join('dependencias as dep_obs', 'obs.dependencia_observa_id', '=', 'dep_obs.iddependencias')
-            ->join('dependencias as dep_dest', 'obs.dependencia_destino_id', '=', 'dep_dest.iddependencias')
-            ->leftJoin('documenpdf as pdf', 'doc.iddocumentos', '=', 'pdf.iddocumentos')
-            ->where('obs.dependencia_destino_id', $depen)
-            ->where('obs.estado_resolucion', 0) // Solo pendientes
-            ->select(
-                'obs.id as obs_id',
-                'obs.iddocumentos',
-                'obs.idmovimiento',
-                'obs.descripcion as obs_descripcion',
-                'obs.fecha_observacion',
-                'dep_obs.nombre_dependencia as dependencia_que_observo',
-                'doc.numero_de_exp',
-                'doc.asunto',
-                'doc.fecha_ingreso',
-                'pdf.nombre_del_documento as nombrepdf'
-            )
-            ->orderBy('obs.fecha_observacion', 'desc')
-            ->get();
+    // Consulta base
+    $query = DB::connection('mysql_documentario')
+        ->table('observaciones_documentos as obs')
+        ->join('documentos as doc', 'obs.iddocumentos', '=', 'doc.iddocumentos')
+        ->join('dependencias as dep_obs', 'obs.dependencia_observa_id', '=', 'dep_obs.iddependencias')
+        ->join('dependencias as dep_dest', 'obs.dependencia_destino_id', '=', 'dep_dest.iddependencias')
+        ->leftJoin('documenpdf as pdf', 'doc.iddocumentos', '=', 'pdf.iddocumentos')
+        ->where('obs.dependencia_destino_id', $depen)
+        ->where('obs.estado_resolucion', 0);
 
-        return view('mesaPartes.observaciones.index', compact('observaciones', 'rol', 'depen'));
+    // ✅ FILTRO INTELIGENTE: Si es dependencia personal, filtrar por usuario específico
+    if (in_array($depen, [2, 4, 5])) {
+        $query->where('obs.id_user_destino', $usuario->id);
     }
 
+//     dd([
+//     'depen' => $depen,
+//     'usuario_auth_id' => $usuario->id,
+//     'usuario_auth_name' => $usuario->name,
+//     'observaciones_count' => $query->count(),
+//     'sql_query' => $query->toSql(),
+//     'bindings' => $query->getBindings()
+// ]);
+
+    $observaciones = $query
+        ->select(
+            'obs.id as obs_id',
+            'obs.iddocumentos',
+            'obs.idmovimiento',
+            'obs.descripcion as obs_descripcion',
+            'obs.fecha_observacion',
+            'dep_obs.nombre_dependencia as dependencia_que_observo',
+            'doc.numero_de_exp',
+            'doc.asunto',
+            'doc.fecha_ingreso',
+            'pdf.nombre_del_documento as nombrepdf'
+        )
+        ->orderBy('obs.fecha_observacion', 'desc')
+        ->get();
+
+    return view('mesaPartes.observaciones.index', compact('observaciones', 'rol', 'depen'));
+}
     /**
      * Muestra el detalle de una observación específica
      */
