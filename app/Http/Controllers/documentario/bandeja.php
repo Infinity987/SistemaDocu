@@ -58,6 +58,8 @@ class bandeja extends Controller
                     documentos.recomendacion AS recomend,
                     movimiento.idestado AS estado,
                     documenpdf.nombre_del_documento AS nombrepdf,
+                    documenpdf.tipo_pdf AS tipo_pdf,
+
 
                     -- Si encuentra el nombre en userprofile lo usa, si no, concatena los campos de postulante
                     COALESCE(
@@ -120,6 +122,8 @@ class bandeja extends Controller
                     documentos.recomendacion AS recomend,
                     movimiento.idestado AS estado,
                     documenpdf.nombre_del_documento AS nombrepdf,
+                    documenpdf.tipo_pdf AS tipo_pdf,
+
 
                     -- Si encuentra el nombre en userprofile lo usa, si no, concatena los campos de postulante
                     COALESCE(

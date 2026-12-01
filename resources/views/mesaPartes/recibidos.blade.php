@@ -55,7 +55,8 @@
                         window.addEventListener('load', function() {
                             setTimeout(function() {
                                 const link = document.createElement('a');
-                                link.href = "{{ asset('documentos/documentos_director_pdf/' . basename(session('pdf_descargar'))) }}";
+                                link.href =
+                                    "{{ asset('documentos/documentos_director_pdf/' . basename(session('pdf_descargar'))) }}";
                                 link.download = "{{ basename(session('pdf_descargar')) }}";
                                 document.body.appendChild(link);
                                 link.click();
@@ -75,7 +76,8 @@
                             </h5>
                             <p class="mb-0 text-dark">
                                 El sistema ha guardado el documento y descargado el PDF automáticamente.
-                                Ahora haz clic en el botón para abrir Gmail, <strong>arrastra el archivo PDF descargado</strong> y presiona Enviar.
+                                Ahora haz clic en el botón para abrir Gmail, <strong>arrastra el archivo PDF descargado</strong>
+                                y presiona Enviar.
                             </p>
                         </div>
                         <a href="{{ session('gmail_link') }}" target="_blank" class="btn btn-danger btn-lg shadow-sm">
@@ -140,10 +142,13 @@
                                                 <th class="text-center align-middle"><i class="fas fa-id-card"></i><br>PARA:
                                                 </th>
                                                 <th class="text-center align-middle"><i class="fas fa-user"></i><br>DE:</th>
-                                                <th class="text-center align-middle"><i class="fas fa-user"></i><br>RECEPCIONADO POR:</th>
+                                                <th class="text-center align-middle"><i class="fas fa-user"></i><br>RECEPCIONADO
+                                                    POR:</th>
                                                 <th class="text-center align-middle"><i
                                                         class="fas fa-comment-alt"></i><br>MOTIVO</th>
                                                 <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>PDF</th>
+                                                <th class="text-center align-middle"><i class="fas fa-file-pdf"></i><br>Entrega:
+                                                </th>
                                                 <th class="text-center align-middle"><i class="fas fa-cogs"></i><br>ACCIONES
                                                 </th>
                                             </tr>
@@ -399,66 +404,6 @@
 
     <script>
         let dependenciaId = {{ $depen }};
-        // document.addEventListener("DOMContentLoaded", function() {
-        //     Echo.private('dependencia.' + dependenciaId)
-        //         .listen('.DocumentoRecibido', (e) => {
-        //             const Toast = Swal.mixin({
-        //                 toast: true,
-        //                 position: "top-end",
-        //                 showConfirmButton: false,
-        //                 timer: 3000,
-        //                 timerProgressBar: true,
-        //                 didOpen: (toast) => {
-        //                     toast.onmouseenter = Swal.stopTimer;
-        //                     toast.onmouseleave = Swal.resumeTimer;
-        //                     var audio = new Audio('{{ asset('sound/noti.mp3') }}'); // Ruta sonido
-        //                     audio.play();
-        //                 },
-        //                 didClose: () => {
-        //                     $('#badge-alerts').text(e.cont_estados[0].cont_estado == 0 ? '' : e
-        //                         .cont_estados[0].cont_estado);
-        //                     $('#badgeNotificaciones1').text(e.cont_estados[0].cont_estado == 0 ?
-        //                         '' : e.cont_estados[0]
-        //                         .cont_estado);
-        //                     $('#badgeNotificaciones2').text(e.cont_estados[1].cont_estado == 0 ?
-        //                         '' : e.cont_estados[1]
-        //                         .cont_estado);
-        //                     $('#badgeNotificaciones3').text(e.cont_estados[2].cont_estado == 0 ?
-        //                         '' : e.cont_estados[2]
-        //                         .cont_estado);
-        //                     // $('#badgeVerde').text(e.cont_fechas[0].verde);
-        //                     // $('#badgeAmarillo').text(e.cont_fechas[0].amarillo);
-        //                     // $('#badgeRojo').text(e.cont_fechas[0].rojo);
-        //                     console.log('recargar datatable ahora peroj jjjjj');
-
-        //                     $('#datatablesS').DataTable().ajax.reload();
-        //                 }
-        //             });
-
-        //             Toast.fire({
-        //                 icon: "success",
-        //                 title: "Nuevo documento recibido"
-        //             });
-        //         });
-        // });
-
-        // document.addEventListener("DOMContentLoaded", function() {
-        //     Echo.private('dependencia.' + dependenciaId)
-        //         .listen('.editarDocumento', (e) => {
-        //             $('#badge-alerts').text(e.cont_estados[0].cont_estado == 0 ? '' : e.cont_estados[0]
-        //                 .cont_estado);
-        //             $('#badgeNotificaciones1').text(e.cont_estados[0].cont_estado == 0 ? '' : e.cont_estados[0]
-        //                 .cont_estado);
-        //             $('#badgeNotificaciones2').text(e.cont_estados[1].cont_estado == 0 ? '' : e.cont_estados[1]
-        //                 .cont_estado);
-        //             $('#badgeNotificaciones3').text(e.cont_estados[2].cont_estado == 0 ? '' : e.cont_estados[2]
-        //                 .cont_estado);
-        //             $('#badgeVerde').text(e.cont_fechas[0].verde);
-        //             $('#badgeAmarillo').text(e.cont_fechas[0].amarillo);
-        //             $('#badgeRojo').text(e.cont_fechas[0].rojo);
-        //             $('#datatablesS').DataTable().ajax.reload();
-        //         });
-        // });
 
         document.addEventListener('DOMContentLoaded', function() {
             const entregaOpciones = document.getElementById('entregaOpciones');
@@ -776,6 +721,22 @@
                         }
                     },
                     {
+                        data: "tipo_pdf",
+                        name: 'tipo_pdf',
+                        render: function(data, type, row) {
+                            if (type !== 'display') return data;
+
+                            let opciones = {
+                                1: '<span class="badge badge-warning">📦 Solo Físico</span>',
+                                2: '<span class="badge badge-info">💻 Solo Virtual</span>',
+                                3: '<span class="badge badge-success">🔄 Mixto</span>'
+                            };
+
+                            return opciones[data] ??
+                                '<span class="badge badge-secondary">Sin especificar</span>';
+                        }
+                    },
+                    {
                         data: "btn"
                     }
                 ],
@@ -858,6 +819,13 @@
                     },
                     {
                         targets: 10,
+                        width: "5%",
+                        createdCell: function(td) {
+                            $(td).css('background-color', "#f19e402f");
+                        }
+                    },
+                    {
+                        targets: 11,
                         width: "5%",
                         createdCell: function(td) {
                             $(td).css('background-color', "#f19e402f");
