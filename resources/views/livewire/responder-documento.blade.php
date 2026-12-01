@@ -250,10 +250,37 @@
                     <div class="card-body p-4">
                         <div class="row g-3 mb-3">
                             <div class="col-md-8">
-                                <label class="form-label fw-semibold">Asunto <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="asunto" class="form-control form-control-lg" placeholder="Resumen claro y conciso del documento...">
-                                @error('asunto') <small class="text-danger mt-1 d-block"><i class="fas fa-exclamation-circle me-1"></i>{{ $message }}</small> @enderror
-                            </div>
+    <label class="form-label fw-semibold text-dark">
+        <i class="fas fa-heading text-primary me-1"></i> Asunto <span class="text-danger">*</span>
+    </label>
+    
+    <div class="input-group">
+        <!-- Si es V.B, se vuelve readonly y de color gris claro (bg-light) -->
+        <input type="text" 
+               wire:model="asunto" 
+               class="form-control form-control-lg {{ $this->esVistoBueno() ? 'bg-light' : '' }}" 
+               placeholder="Resumen breve del documento..."
+               {{ $this->esVistoBueno() ? 'readonly' : '' }}>
+        
+        <!-- Icono de candado que solo aparece si es V.B -->
+        @if($this->esVistoBueno())
+            <span class="input-group-text bg-light border-start-0" title="Asunto heredado automáticamente del documento original">
+                <i class="fas fa-lock text-muted"></i>
+            </span>
+        @endif
+    </div>
+
+    @error('asunto') 
+        <small class="text-danger mt-1 d-block"><i class="fas fa-exclamation-circle me-1"></i>{{ $message }}</small> 
+    @enderror
+
+    <!-- Mensaje de ayuda que solo aparece si es V.B -->
+    @if($this->esVistoBueno())
+        <small class="text-primary mt-1 d-block fw-semibold">
+            <i class="fas fa-info-circle me-1"></i> El asunto se ha heredado automáticamente del documento original para mantener la trazabilidad. Solo complete la acción y recomendación.
+        </small>
+    @endif
+</div>
                             <div class="col-md-4">
                                 <label class="form-label fw-semibold">Acción a realizar</label>
                                 <select wire:model="tramite_documento" class="form-select form-select-lg">

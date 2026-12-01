@@ -367,23 +367,33 @@ public function derivarDirector($id)
 
         $nuevoExpediente = $ultimoExpediente ? (int)$ultimoExpediente + 1 : 1;
 
-        // Insertar nuevo documento (La derivación)
+        // ✅ 5. INSERTAR NUEVO DOCUMENTO (CONSISTENTE CON EL LIVEWIRE)
         $nuevoIdDoc = DB::connection('mysql_documentario')->table('documentos')->insertGetId([
             'numero_de_exp'           => $nuevoExpediente,
             'fecha_ingreso'           => now(),
             'asunto'                  => $docOriginal->asunto,
             'idtipo_documento'        => $docOriginal->idtipo_documento,
             'emisor'                  => $idMesaPartes,
-            'idusuario'               => Auth::id(),
+            
+            // ✅ USAMOS 'id_user' (estándar moderno) y también 'idusuario' por si hay reportes antiguos que lo dependen
+            'id_user'                 => Auth::id(), 
+            'idusuario'               => Auth::id(), 
+            
             'iddetalle_tramite'       => $docOriginal->iddetalle_tramite,
             'recomendacion'           => "Derivado por Mesa de Partes: " . $docOriginal->recomendacion,
             'iddocumento_referencia'  => $id,
             'folio'                   => $docOriginal->folio,
             'est_firma'               => 0,
+            
+            // ✅ HEREDAMOS CORREO Y CELULAR PARA TRAZABILIDAD FUTURA (Si el Director luego responde como externo)
+            'correo'                  => $docOriginal->correo ?? null,
+            'celular'                 => $docOriginal->celular ?? null,
+            'id_entidad_externa'      => $docOriginal->id_entidad_externa ?? null,
+            'numero_documento_externo'=> $docOriginal->numero_documento_externo ?? null,
         ]);
 
         // =================================================================
-        // 🕵️ 5. TRAZABILIDAD: Actualizar movimiento original con usuario y fecha
+        // 🕵️ 6. TRAZABILIDAD: Actualizar movimiento original con usuario y fecha
         // =================================================================
         DB::connection('mysql_documentario')->table('movimiento')
             ->where('iddocumentos', $id)
@@ -396,7 +406,7 @@ public function derivarDirector($id)
             ]);
 
         // =================================================================
-        // 6. Crear nuevo movimiento hacia el Director
+        // 7. Crear nuevo movimiento hacia el Director
         // =================================================================
         DB::connection('mysql_documentario')->table('movimiento')->insert([
             'iddocumentos'            => $nuevoIdDoc,
