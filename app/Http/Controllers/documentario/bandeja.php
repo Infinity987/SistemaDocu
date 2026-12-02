@@ -11,6 +11,7 @@ use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use App\Events\noEditarDocumento;
+use App\Events\ObservacionRecibida;
 
 class bandeja extends Controller
 {
@@ -197,8 +198,8 @@ class bandeja extends Controller
             }
         }
 
-    
-                if (request()->ajax()) {
+
+        if (request()->ajax()) {
             return DataTables::of($query)
                 ->addColumn('historial_pdfs', function ($row) {
                     $pdfs = [];
@@ -209,7 +210,7 @@ class bandeja extends Controller
                         $doc = DB::connection('mysql_documentario')->table('documentos')
                             ->leftJoin('documenpdf', 'documentos.iddocumentos', '=', 'documenpdf.iddocumentos')
                             ->where('documentos.iddocumentos', $currentId)
-                            ->select('documentos.numero_de_exp', 'documentos.iddocumento_referencia','documentos.recomendacion', 'documenpdf.nombre_del_documento','documenpdf.tipo_pdf')
+                            ->select('documentos.numero_de_exp', 'documentos.iddocumento_referencia', 'documentos.recomendacion', 'documenpdf.nombre_del_documento', 'documenpdf.tipo_pdf')
                             ->first();
 
                         if ($doc && $doc->nombre_del_documento) {
@@ -271,52 +272,79 @@ class bandeja extends Controller
     }
 
     public function registrarObservacion(Request $request)
-{
-    $request->validate([
-        'iddocumentos' => 'required|integer',
-        'idmovimiento' => 'required|integer',
-        'dependencia_destino_id' => 'required|integer',
-        'dependencia_observa_id' => 'required|integer',
-        'id_user_observa' => 'required|integer',
-        'descripcion' => 'required|string|min:10',
-    ]);
-
-    try {
-        // Detectar si es una dependencia personal (Docentes=2, Alumnos=4, Egresados=5)
-        $dependenciaDestino = $request->dependencia_destino_id;
-        $esDependenciaPersonal = in_array($dependenciaDestino, [2, 4, 5]);
-        
-        $id_user_destino = null;
-        
-        if ($esDependenciaPersonal) {
-            // ✅ Buscar el usuario directamente en la tabla documentos
-            $id_user_destino = DB::connection('mysql_documentario')
-                ->table('documentos')
-                ->where('iddocumentos', $request->iddocumentos)
-                ->value('id_user');
-            
-            if (!$id_user_destino) {
-                Log::warning("No se pudo determinar el usuario destino para la observación. DocID: {$request->iddocumentos}, DepID: {$dependenciaDestino}");
-            }
-        }
-
-        DB::connection('mysql_documentario')->table('observaciones_documentos')->insert([
-            'iddocumentos'           => $request->iddocumentos,
-            'idmovimiento'           => $request->idmovimiento,
-            'id_user_observa'        => $request->id_user_observa,
-            'dependencia_observa_id' => $request->dependencia_observa_id,
-            'dependencia_destino_id' => $dependenciaDestino,
-            'id_user_destino'        => $id_user_destino,
-            'descripcion'            => $request->descripcion,
-            'fecha_observacion'      => now(),
-            'estado_resolucion'      => 0,
+    {
+        $request->validate([
+            'iddocumentos' => 'required|integer',
+            'idmovimiento' => 'required|integer',
+            'dependencia_destino_id' => 'required|integer',
+            'dependencia_observa_id' => 'required|integer',
+            'id_user_observa' => 'required|integer',
+            'descripcion' => 'required|string|min:10',
         ]);
 
-        return response()->json(['success' => true]);
+        try {
+            // Detectar si es una dependencia personal (Docentes=2, Alumnos=4, Egresados=5)
+            $dependenciaDestino = $request->dependencia_destino_id;
+            $esDependenciaPersonal = in_array($dependenciaDestino, [2, 4, 5]);
 
-    } catch (\Exception $e) {
-        Log::error('Error al registrar observación: ' . $e->getMessage());
-        return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+            $id_user_destino = null;
+
+            if ($esDependenciaPersonal) {
+                // ✅ Buscar el usuario directamente en la tabla documentos
+                $id_user_destino = DB::connection('mysql_documentario')
+                    ->table('documentos')
+                    ->where('iddocumentos', $request->iddocumentos)
+                    ->value('id_user');
+
+                if (!$id_user_destino) {
+                    Log::warning("No se pudo determinar el usuario destino para la observación. DocID: {$request->iddocumentos}, DepID: {$dependenciaDestino}");
+                }
+            }
+
+            DB::connection('mysql_documentario')->table('observaciones_documentos')->insert([
+                'iddocumentos'           => $request->iddocumentos,
+                'idmovimiento'           => $request->idmovimiento,
+                'id_user_observa'        => $request->id_user_observa,
+                'dependencia_observa_id' => $request->dependencia_observa_id,
+                'dependencia_destino_id' => $dependenciaDestino,
+                'id_user_destino'        => $id_user_destino,
+                'descripcion'            => $request->descripcion,
+                'fecha_observacion'      => now(),
+                'estado_resolucion'      => 0,
+            ]);
+
+            // ✅ CORRECCIÓN: Usar ->value() para obtener el número directamente
+            if ($esDependenciaPersonal) {
+                $contObservados = DB::connection('mysql_documentario')
+                    ->table('observaciones_documentos')
+                    ->where('dependencia_destino_id', $dependenciaDestino)
+                    ->where('id_user_destino', $id_user_destino)
+                    ->where('estado_resolucion', 0)
+                    ->count(); // Esto devuelve un entero directamente
+
+                event(new ObservacionRecibida(
+                    $id_user_destino,
+                    'personal',
+                    $contObservados // Ahora sí es un número entero
+                ));
+            } else {
+                $contObservados = DB::connection('mysql_documentario')
+                    ->table('observaciones_documentos')
+                    ->where('dependencia_destino_id', $dependenciaDestino)
+                    ->where('estado_resolucion', 0)
+                    ->count();
+
+                event(new ObservacionRecibida(
+                    $dependenciaDestino,
+                    'dependencia',
+                    $contObservados
+                ));
+            }
+
+            return response()->json(['success' => true]);
+        } catch (\Exception $e) {
+            Log::error('Error al registrar observación: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+        }
     }
-}
 }

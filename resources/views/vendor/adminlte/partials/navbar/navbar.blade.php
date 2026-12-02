@@ -153,15 +153,15 @@
             <li class="nav-item dropdown">
                 <a class="nav-link" data-toggle="dropdown" href="#">
                     <i class="far fa-eye"></i>
-                    <span id="badge-alerts"
-                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                    <span id="badge-alerts_ob"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados == 0 ? '' : $cont_observados }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                    <span class="dropdown-item dropdown-header" id="noti-count_ob">{{ $cont_observados }}
                         Observaciones ---</span>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                    <a href="{{ route('documentario.observaciones.index') }}" class="dropdown-item dropdown-footer">Ver
                         todas</a>
                 </div>
             </li>
@@ -188,15 +188,15 @@
             <li class="nav-item dropdown">
                 <a class="nav-link" data-toggle="dropdown" href="#">
                     <i class="far fa-eye"></i>
-                    <span id="badge-alerts"
-                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                    <span id="badge-alerts_ob"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados == 0 ? '' : $cont_observados }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                    <span class="dropdown-item dropdown-header" id="noti-count_ob">{{ $cont_observados }}
                         Observaciones ---</span>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                    <a href="{{ route('documentario.observaciones.index') }}" class="dropdown-item dropdown-footer">Ver
                         todas</a>
                 </div>
             </li>
@@ -223,15 +223,15 @@
             <li class="nav-item dropdown">
                 <a class="nav-link" data-toggle="dropdown" href="#">
                     <i class="far fa-eye"></i>
-                    <span id="badge-alerts"
-                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                    <span id="badge-alerts_ob"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados == 0 ? '' : $cont_observados }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                    <span class="dropdown-item dropdown-header" id="noti-count_ob">{{ $cont_observados }}
                         Observaciones ---</span>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                    <a href="{{ route('documentario.observaciones.index') }}" class="dropdown-item dropdown-footer">Ver
                         todas</a>
                 </div>
             </li>
@@ -258,15 +258,15 @@
             <li class="nav-item dropdown">
                 <a class="nav-link" data-toggle="dropdown" href="#">
                     <i class="far fa-eye"></i>
-                    <span id="badge-alerts"
-                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                    <span id="badge-alerts_ob"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados == 0 ? '' : $cont_observados }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                    <span class="dropdown-item dropdown-header" id="noti-count_ob">{{ $cont_observados }}
                         Observaciones ---</span>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                    <a href="{{ route('documentario.observaciones.index') }}" class="dropdown-item dropdown-footer">Ver
                         todas</a>
                 </div>
             </li>

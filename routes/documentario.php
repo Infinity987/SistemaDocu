@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UserController; //para los roles
 
@@ -70,7 +71,7 @@ Route::get('/preview-pdf/{filename}', function ($filename) {
 
     return response($file, 200, [
         'Content-Type' => 'application/pdf',
-        'Content-Disposition' => 'inline; filename="'.$filename.'"'
+        'Content-Disposition' => 'inline; filename="' . $filename . '"'
     ]);
 })->name('pdf.preview')->middleware('auth');
 // pagos ver
@@ -92,5 +93,3 @@ Route::post('/observacion/registrar', [bandeja::class, 'registrarObservacion'])-
 Route::get('/', [ObservacionesController::class, 'index'])->name('observaciones.index');
 Route::get('/detalle/{id}', [ObservacionesController::class, 'detalle'])->name('observaciones.detalle');
 Route::post('/subsanar', [ObservacionesController::class, 'subsanar'])->name('observaciones.subsanar');
-
-

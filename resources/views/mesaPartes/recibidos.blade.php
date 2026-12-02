@@ -336,8 +336,9 @@
         </div>
     </div>
 
-        <!-- Modal de Observación de Documento -->
-    <div class="modal fade" id="modalObservacion" tabindex="-1" role="dialog" aria-labelledby="modalObservacionLabel" aria-hidden="true">
+    <!-- Modal de Observación de Documento -->
+    <div class="modal fade" id="modalObservacion" tabindex="-1" role="dialog" aria-labelledby="modalObservacionLabel"
+        aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header bg-warning text-dark">
@@ -352,7 +353,9 @@
                     @csrf
                     <div class="modal-body">
                         <div class="alert alert-warning small">
-                            <i class="fas fa-info-circle me-1"></i> Al observar este documento, se notificará a la dependencia de origen para que subsane la inconsistencia. El estado del documento se mantendrá sin cambios hasta su corrección.
+                            <i class="fas fa-info-circle me-1"></i> Al observar este documento, se notificará a la
+                            dependencia de origen para que subsane la inconsistencia. El estado del documento se mantendrá
+                            sin cambios hasta su corrección.
                         </div>
 
                         <!-- Campos ocultos que se llenarán con JS -->
@@ -363,8 +366,9 @@
                         <input type="hidden" name="id_user_observa" value="{{ Auth::user()->id }}">
 
                         <div class="form-group">
-                            <label for="obs_descripcion" class="fw-bold">Motivo de la observación <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="obs_descripcion" name="descripcion" rows="4" 
+                            <label for="obs_descripcion" class="fw-bold">Motivo de la observación <span
+                                    class="text-danger">*</span></label>
+                            <textarea class="form-control" id="obs_descripcion" name="descripcion" rows="4"
                                 placeholder="Ej: Falta adjuntar el DNI del solicitante, el monto no coincide con la solicitud, etc." required></textarea>
                         </div>
                     </div>
@@ -963,29 +967,37 @@
     </script>
 
     <script>
-    // Lógica para abrir y llenar el modal de historial
         // Lógica para abrir y llenar el modal de historial
-    $(document).on('click', '.btn-ver-historial', function() {
-        let pdfs = JSON.parse(decodeURIComponent($(this).data('pdfs')));
-        let expActual = $(this).data('exp');
-        
-        let html = `<p class="text-muted mb-3">Expediente actual: <strong class="text-primary">${expActual}</strong></p>`;
-        html += `<div class="list-group">`;
+        // Lógica para abrir y llenar el modal de historial
+        $(document).on('click', '.btn-ver-historial', function() {
+            let pdfs = JSON.parse(decodeURIComponent($(this).data('pdfs')));
+            let expActual = $(this).data('exp');
 
-        pdfs.forEach((pdf, index) => {
-            // 1. Determinar el color y etiqueta del badge principal
-            let badgeClass = (index === 0) ? 'bg-success' : 'bg-secondary';
-            let label = (index === 0) ? '📄 Documento Actual' : `📂 Antecedente`;
-            
-            // 2. Traducir el tipo de entrega a texto e icono
-            let tipoTexto = 'No especificado';
-            let tipoIcon = '❓';
-            if (pdf.tipo_entrega == 1) { tipoTexto = 'Solo Físico'; tipoIcon = '📦'; }
-            else if (pdf.tipo_entrega == 2) { tipoTexto = 'Solo Virtual'; tipoIcon = '💻'; }
-            else if (pdf.tipo_entrega == 3) { tipoTexto = 'Mixto'; tipoIcon = '🔄'; }
+            let html =
+                `<p class="text-muted mb-3">Expediente actual: <strong class="text-primary">${expActual}</strong></p>`;
+            html += `<div class="list-group">`;
 
-            // 3. Construir el HTML de cada tarjeta
-            html += `
+            pdfs.forEach((pdf, index) => {
+                // 1. Determinar el color y etiqueta del badge principal
+                let badgeClass = (index === 0) ? 'bg-success' : 'bg-secondary';
+                let label = (index === 0) ? '📄 Documento Actual' : `📂 Antecedente`;
+
+                // 2. Traducir el tipo de entrega a texto e icono
+                let tipoTexto = 'No especificado';
+                let tipoIcon = '❓';
+                if (pdf.tipo_entrega == 1) {
+                    tipoTexto = 'Solo Físico';
+                    tipoIcon = '📦';
+                } else if (pdf.tipo_entrega == 2) {
+                    tipoTexto = 'Solo Virtual';
+                    tipoIcon = '💻';
+                } else if (pdf.tipo_entrega == 3) {
+                    tipoTexto = 'Mixto';
+                    tipoIcon = '🔄';
+                }
+
+                // 3. Construir el HTML de cada tarjeta
+                html += `
                 <div class="list-group-item p-3 mb-2 border rounded shadow-sm">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div>
@@ -997,7 +1009,7 @@
                             <i class="fas fa-eye me-1"></i> Ver PDF
                         </a>
                     </div>
-                    
+
                     <!-- Recuadro de Recomendación -->
                     <div class="bg-light p-3 rounded border-start border-4 border-info">
                         <small class="text-muted fw-bold d-block mb-1">
@@ -1018,7 +1030,7 @@
         });
     </script>
 
-        <script>
+    <script>
         // Interceptar el clic en el botón de Recepcionar
         $(document).on('click', '.btn-recepcionar', function(e) {
             e.preventDefault(); // Evitamos que vaya directo a la ruta
@@ -1035,7 +1047,7 @@
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#28a745', // Verde
-                cancelButtonColor: '#dc3545',  // Rojo
+                cancelButtonColor: '#dc3545', // Rojo
                 confirmButtonText: '✅ Sí, Recepcionar',
                 cancelButtonText: '⚠️ No, Observar'
             }).then((result) => {
@@ -1057,7 +1069,7 @@
         $('#formObservacion').on('submit', function(e) {
             e.preventDefault();
             let formData = $(this).serialize();
-            
+
             // Deshabilitar botón para evitar doble clic
             let btn = $(this).find('button[type="submit"]');
             btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
@@ -1068,8 +1080,9 @@
                 data: formData,
                 success: function(response) {
                     $('#modalObservacion').modal('hide');
-                    btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Registrar Observación');
-                    
+                    btn.prop('disabled', false).html(
+                        '<i class="fas fa-save me-1"></i> Registrar Observación');
+
                     Swal.fire({
                         title: '¡Observación Registrada!',
                         text: 'La dependencia de origen ha sido notificada.',
@@ -1082,8 +1095,10 @@
                     });
                 },
                 error: function(xhr) {
-                    btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Registrar Observación');
-                    Swal.fire('Error', 'No se pudo registrar la observación. Intente nuevamente.', 'error');
+                    btn.prop('disabled', false).html(
+                        '<i class="fas fa-save me-1"></i> Registrar Observación');
+                    Swal.fire('Error', 'No se pudo registrar la observación. Intente nuevamente.',
+                        'error');
                 }
             });
         });

@@ -572,6 +572,17 @@ return [
             'can' => 'rol-alumno'
         ],
         [
+            'text' => 'Observaciones',
+            'route' => 'documentario.observaciones.index',
+            'icon' => 'fas fa-eye',
+            'badge' => [
+                'text' => '0',
+                'bg' => 'danger'
+            ],
+            'active' => ['documentario/observaciones*'],
+            'can' => 'rol-alumno'
+        ],
+        [
             'text' => 'Buscar',
             'route' => 'documentario.searchDocu.index',
             'icon' => 'fas fa-search',
@@ -603,28 +614,6 @@ return [
             'can' => 'rol-docente',
         ],
         ['header' => 'SECCION DOCUMENTARIO', 'can' => 'rol-docente'],
-        // [
-        //     'text' => 'Crear',
-        //     'route' => 'docente.creardocu',
-        //     'icon' => 'fas fa-clipboard',
-        //     'active' => ['docente/Docu-docente*'],
-        //     'can' => 'rol-docente',
-        // ],
-        // [
-        //     'text' => 'Bandeja',
-        //     'route' => 'docente.bandejaDoce',
-        //     'icon' => 'fas fa-inbox',
-        //     'active' => ['docente/Bandeja-docente*'],
-        //     'can' => 'rol-docente',
-        // ],
-        // [
-        //     'text' => 'Buscar',
-        //     'route' => 'documentario.searchDocu.index',
-        //     'icon' => 'fas fa-search',
-        //     'active' => ['docente/searchDocu*'],
-        //     'can' => 'rol-docente'
-        // ],
-
         [
             'text' => 'Registrar Documentos',
             'route' => 'documentario.mesapar.index',
@@ -640,16 +629,16 @@ return [
             'can' => 'rol-docente'
         ],
         [
-    'text' => 'Observaciones',
-    'route' => 'documentario.observaciones.index',
-    'icon' => 'fas fa-eye',
-    'badge' => [
-        'text' => '0', 
-        'bg' => 'danger'
-    ],
-    'active' => ['documentario/observaciones*'],
-    'can' => 'rol-docente'
-],
+            'text' => 'Observaciones',
+            'route' => 'documentario.observaciones.index',
+            'icon' => 'fas fa-eye',
+            'badge' => [
+                'text' => '0',
+                'bg' => 'danger'
+            ],
+            'active' => ['documentario/observaciones*'],
+            'can' => 'rol-docente'
+        ],
         [
             'text' => 'Buscar',
             'route' => 'documentario.searchDocu.index',
@@ -686,16 +675,16 @@ return [
             'can' => 'rol-documentario'
         ],
         [
-    'text' => 'Observaciones',
-    'route' => 'documentario.observaciones.index',
-    'icon' => 'fas fa-eye',
-    'badge' => [
-        'text' => '0', 
-        'bg' => 'danger'
-    ],
-    'active' => ['documentario/observaciones*'],
-    'can' => 'rol-documentario'
-],
+            'text' => 'Observaciones',
+            'route' => 'documentario.observaciones.index',
+            'icon' => 'fas fa-eye',
+            'badge' => [
+                'text' => '0',
+                'bg' => 'danger'
+            ],
+            'active' => ['documentario/observaciones*'],
+            'can' => 'rol-documentario'
+        ],
         [
             'text' => 'Buscar',
             'route' => 'documentario.searchDocu.index',
@@ -746,6 +735,17 @@ return [
             'route' => 'documentario.mesapar.bandeja',
             'icon' => 'fas fa-inbox',
             'active' => ['admin/recibidos*'],
+            'can' => 'egresado.index'
+        ],
+                [
+            'text' => 'Observaciones',
+            'route' => 'documentario.observaciones.index',
+            'icon' => 'fas fa-eye',
+            'badge' => [
+                'text' => '0',
+                'bg' => 'danger'
+            ],
+            'active' => ['documentario/observaciones*'],
             'can' => 'egresado.index'
         ],
         [

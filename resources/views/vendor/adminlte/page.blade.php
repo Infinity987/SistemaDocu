@@ -141,11 +141,13 @@
 
                 // Opcional: Actualizar el contador del sidebar en tiempo real
                 // document.getElementById('badge-observados').innerText = e.cont_estados;
+                $('#badge-alerts_ob').text(e.cont_observados == 0 ? '' : e.cont_observados);
+                $('#noti-count_ob').text(e.cont_observados == 0 ? '' : e.cont_observados + ' notificaciones ..');
 
                 Swal.fire({
                     icon: 'warning',
                     title: '¡Documento Observado!',
-                    text: e.message + ' --|||-- Total de observaciones: ' + e.cont_estados,
+                    text: e.message + ' --|||-- Total de observaciones: ' + e.cont_observados,
                     confirmButtonText: 'Ver observaciones',
                     confirmButtonColor: '#fd7e14', // Color naranja para observaciones
                     allowOutsideClick: false
