@@ -336,6 +336,51 @@
         </div>
     </div>
 
+        <!-- Modal de Observación de Documento -->
+    <div class="modal fade" id="modalObservacion" tabindex="-1" role="dialog" aria-labelledby="modalObservacionLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title" id="modalObservacionLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Observar / Devolver Documento
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="{{ route('documentario.observacion.registrar') }}" method="POST" id="formObservacion">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="alert alert-warning small">
+                            <i class="fas fa-info-circle me-1"></i> Al observar este documento, se notificará a la dependencia de origen para que subsane la inconsistencia. El estado del documento se mantendrá sin cambios hasta su corrección.
+                        </div>
+
+                        <!-- Campos ocultos que se llenarán con JS -->
+                        <input type="hidden" name="iddocumentos" id="obs_iddocumentos">
+                        <input type="hidden" name="idmovimiento" id="obs_idmovimiento">
+                        <input type="hidden" name="dependencia_destino_id" id="obs_dependencia_destino">
+                        <input type="hidden" name="dependencia_observa_id" value="{{ $depen }}">
+                        <input type="hidden" name="id_user_observa" value="{{ Auth::user()->id }}">
+
+                        <div class="form-group">
+                            <label for="obs_descripcion" class="fw-bold">Motivo de la observación <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="obs_descripcion" name="descripcion" rows="4" 
+                                placeholder="Ej: Falta adjuntar el DNI del solicitante, el monto no coincide con la solicitud, etc." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-warning text-dark fw-bold">
+                            <i class="fas fa-save me-1"></i> Registrar Observación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 @stop
 
 @section('css')
@@ -918,31 +963,51 @@
     </script>
 
     <script>
+    // Lógica para abrir y llenar el modal de historial
         // Lógica para abrir y llenar el modal de historial
-        $(document).on('click', '.btn-ver-historial', function() {
-            let pdfs = JSON.parse(decodeURIComponent($(this).data('pdfs')));
-            let expActual = $(this).data('exp');
+    $(document).on('click', '.btn-ver-historial', function() {
+        let pdfs = JSON.parse(decodeURIComponent($(this).data('pdfs')));
+        let expActual = $(this).data('exp');
+        
+        let html = `<p class="text-muted mb-3">Expediente actual: <strong class="text-primary">${expActual}</strong></p>`;
+        html += `<div class="list-group">`;
 
-            let html =
-                `<p class="text-muted mb-3">Expediente actual: <strong class="text-primary">${expActual}</strong></p>`;
-            html += `<div class="list-group">`;
+        pdfs.forEach((pdf, index) => {
+            // 1. Determinar el color y etiqueta del badge principal
+            let badgeClass = (index === 0) ? 'bg-success' : 'bg-secondary';
+            let label = (index === 0) ? '📄 Documento Actual' : `📂 Antecedente`;
+            
+            // 2. Traducir el tipo de entrega a texto e icono
+            let tipoTexto = 'No especificado';
+            let tipoIcon = '❓';
+            if (pdf.tipo_entrega == 1) { tipoTexto = 'Solo Físico'; tipoIcon = '📦'; }
+            else if (pdf.tipo_entrega == 2) { tipoTexto = 'Solo Virtual'; tipoIcon = '💻'; }
+            else if (pdf.tipo_entrega == 3) { tipoTexto = 'Mixto'; tipoIcon = '🔄'; }
 
-            pdfs.forEach((pdf, index) => {
-                // El primero es el actual (verde), los demás son antecedentes (gris)
-                let badgeClass = (index === 0) ? 'bg-success' : 'bg-secondary';
-                let label = (index === 0) ? '📄 Documento Actual' : `📂 Antecedente (Exp. ${pdf.exp})`;
-
-                html += `
-                <a href="/documentos/documentos_director_pdf/${pdf.file}" target="_blank"
-                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
-                    <div>
-                        <strong class="d-block text-dark">${label}</strong>
-                        <small class="text-muted"><i class="fas fa-file me-1"></i> ${pdf.file}</small>
+            // 3. Construir el HTML de cada tarjeta
+            html += `
+                <div class="list-group-item p-3 mb-2 border rounded shadow-sm">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="badge ${badgeClass} me-2">${label}</span>
+                            <span class="badge bg-light text-dark border me-2">${tipoIcon} ${tipoTexto}</span>
+                            <strong class="text-dark">Exp. ${pdf.exp}</strong>
+                        </div>
+                        <a href="/documentos/documentos_director_pdf/${pdf.file}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i> Ver PDF
+                        </a>
                     </div>
-                    <span class="badge ${badgeClass} rounded-pill px-3 py-2">
-                        <i class="fas fa-eye me-1"></i> Ver PDF
-                    </span>
-                </a>
+                    
+                    <!-- Recuadro de Recomendación -->
+                    <div class="bg-light p-3 rounded border-start border-4 border-info">
+                        <small class="text-muted fw-bold d-block mb-1">
+                            <i class="fas fa-comment-dots me-1"></i> Recomendación / Observación:
+                        </small>
+                        <p class="mb-0 text-dark small" style="white-space: pre-wrap; line-height: 1.5;">
+                            ${pdf.recomendacion}
+                        </p>
+                    </div>
+                </div>
             `;
             });
 
@@ -950,6 +1015,77 @@
 
             $('#modalHistorialBody').html(html);
             $('#modalHistorialArchivos').modal('show');
+        });
+    </script>
+
+        <script>
+        // Interceptar el clic en el botón de Recepcionar
+        $(document).on('click', '.btn-recepcionar', function(e) {
+            e.preventDefault(); // Evitamos que vaya directo a la ruta
+
+            // Capturamos los datos del botón
+            let iddocument = $(this).data('id');
+            let idmovimiento = $(this).data('movimiento');
+            let dependencia_emisor = $(this).data('emisor'); // Esta será la dependencia_destino
+            let urlRecepcionar = $(this).attr('href'); // La ruta original de tu controlador
+
+            Swal.fire({
+                title: '¿Desea recepcionar este documento?',
+                text: "Puede recibirlo normalmente o hacer una observación para que lo corrijan.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745', // Verde
+                cancelButtonColor: '#dc3545',  // Rojo
+                confirmButtonText: '✅ Sí, Recepcionar',
+                cancelButtonText: '⚠️ No, Observar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // El usuario dijo SÍ: Redirigimos a la ruta original de recepción
+                    window.location.href = urlRecepcionar;
+                } else {
+                    // El usuario dijo NO: Llenamos el modal y lo mostramos
+                    $('#obs_iddocumentos').val(iddocument);
+                    $('#obs_idmovimiento').val(idmovimiento);
+                    $('#obs_dependencia_destino').val(dependencia_emisor);
+                    $('#obs_descripcion').val(''); // Limpiamos el textarea por si acaso
+                    $('#modalObservacion').modal('show');
+                }
+            });
+        });
+
+        // Manejar el envío del formulario de observación con AJAX (Opcional pero recomendado para no recargar)
+        $('#formObservacion').on('submit', function(e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+            
+            // Deshabilitar botón para evitar doble clic
+            let btn = $(this).find('button[type="submit"]');
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+
+            $.ajax({
+                url: $(this).attr('action'),
+                type: 'POST',
+                data: formData,
+                success: function(response) {
+                    $('#modalObservacion').modal('hide');
+                    btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Registrar Observación');
+                    
+                    Swal.fire({
+                        title: '¡Observación Registrada!',
+                        text: 'La dependencia de origen ha sido notificada.',
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        // Recargamos la tabla DataTables para reflejar cambios si es necesario
+                        $('#datatablesS').DataTable().ajax.reload();
+                    });
+                },
+                error: function(xhr) {
+                    btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Registrar Observación');
+                    Swal.fire('Error', 'No se pudo registrar la observación. Intente nuevamente.', 'error');
+                }
+            });
         });
     </script>
 @stop

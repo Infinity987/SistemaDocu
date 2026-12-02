@@ -640,6 +640,17 @@ return [
             'can' => 'rol-docente'
         ],
         [
+    'text' => 'Observaciones',
+    'route' => 'documentario.observaciones.index',
+    'icon' => 'fas fa-eye',
+    'badge' => [
+        'text' => '0', 
+        'bg' => 'danger'
+    ],
+    'active' => ['documentario/observaciones*'],
+    'can' => 'rol-docente'
+],
+        [
             'text' => 'Buscar',
             'route' => 'documentario.searchDocu.index',
             'icon' => 'fas fa-search',
@@ -674,6 +685,17 @@ return [
             'active' => ['documentario/recibidos*'],
             'can' => 'rol-documentario'
         ],
+        [
+    'text' => 'Observaciones',
+    'route' => 'documentario.observaciones.index',
+    'icon' => 'fas fa-eye',
+    'badge' => [
+        'text' => '0', 
+        'bg' => 'danger'
+    ],
+    'active' => ['documentario/observaciones*'],
+    'can' => 'rol-documentario'
+],
         [
             'text' => 'Buscar',
             'route' => 'documentario.searchDocu.index',

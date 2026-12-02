@@ -413,7 +413,7 @@ public function buscarDocentes()
                 DB::connection('mysql_documentario')->table('documenpdf')->insert([
                     'nombre_del_documento' => $nombreArchivo, 'fecha_subida' => now(),
                     'iddocumentos' => $ultimoIdDocumento, 'token_pdf' => \Illuminate\Support\Str::uuid(),
-                    'tipo_pdf' => 1, 'usuario_id' => Auth::id()
+                    'tipo_pdf' => $this->entregaOpciones, 'usuario_id' => Auth::id()
                 ]);
                 $rutaPdfGuardado = $rutaDestino;
             }
