@@ -104,14 +104,6 @@ class AppServiceProvider extends ServiceProvider
                     [$id_depen]
                 );
 
-                // $cont_observados = DB::connection('mysql_documentario')->select(
-                //     'SELECT COUNT(*) AS total
-                //         FROM observaciones_documentos o
-                //         WHERE o.dependencia_destino_id = ?
-                //         AND o.estado_resolucion = ?',
-                //     [$id_depen,0]
-                // );
-
                 $cont_observados = DB::connection('mysql_documentario')
                     ->table('observaciones_documentos')
                     ->where('dependencia_destino_id', $id_depen)
