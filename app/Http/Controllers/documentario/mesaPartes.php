@@ -14,6 +14,7 @@ use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Auth;
 use App\Events\DocumentoRecibido;
 use App\Events\editarDocumento;
+use App\Events\ObservacionRecibida;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelIgnition\Recorders\DumpRecorder\Dump;
 use Illuminate\Support\Facades\Log;

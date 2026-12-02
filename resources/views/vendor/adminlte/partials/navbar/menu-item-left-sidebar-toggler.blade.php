@@ -18,7 +18,6 @@
                 <i class="fas fa-user-graduate"></i> -$$$$
                 {{ !empty($nom_carre) ? mb_strtoupper($nom_carre, 'UTF-8') : 'NOSALE' }}
             @endif
-
             @if (session('dependencia_id') == 5)
                 {{-- egresado --}}
                 <i class="fas fa-graduation-cap"></i> -///

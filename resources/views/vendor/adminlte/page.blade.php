@@ -71,6 +71,7 @@
 
             const notificationSound = new Audio('{{ asset('sound/noti.mp3') }}');
             const notificationSoundNoEdit = new Audio('{{ asset('sound/alert.mp3') }}');
+            const notificationSoundObser = new Audio('{{ asset('sound/obser.mp3') }}');
 
             const procesarNotificacion = (e) => {
                 // 1. Sonido
@@ -135,15 +136,30 @@
                 });
             };
 
+            const procesarNotificacionesObservado = (e) => {
+                notificationSoundObser.play().catch(err => console.log("Audio en espera de interacción"));
+
+                // Opcional: Actualizar el contador del sidebar en tiempo real
+                // document.getElementById('badge-observados').innerText = e.cont_estados;
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¡Documento Observado!',
+                    text: e.message + ' --|||-- Total de observaciones: ' + e.cont_estados,
+                    confirmButtonText: 'Ver observaciones',
+                    confirmButtonColor: '#fd7e14', // Color naranja para observaciones
+                    allowOutsideClick: false
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Redirigir a la bandeja de "Documentos Observados" o al detalle del documento
+                        // window.location.href = "/ruta-a-mis-observaciones";
+                    }
+                });
+            };
+
             if (["2", "4", "5"].includes(depenId)) {
                 // Si es Docente (2), Alumno (4) o Egresado (5):
                 // SOLO solicita unirse al canal individual
-                // Echo.private(`App.Models.User.${userId}`)
-                //     .listen('NuevoDocumentoEvent', (e) => {
-                //         console.log('Notificación personal recibida:', e);
-                //     });
-                console.log('indi');
-
                 Echo.private('App.Models.User.' + userId)
                     .listen('.DocumentoRecibido', (e) => {
                         console.log('Notificación personal recibida');
@@ -174,15 +190,16 @@
                         console.log('indi 3');
                     });
 
+                Echo.private('App.Models.User.' + userId)
+                    .listen('.observacionesRecibido', (e) => {
+                        console.log('Documento observado:', e);
+                        procesarNotificacionesObservado(e);
+                    });
+
 
             } else {
                 // Si es cualquier otra dependencia administrativa:
                 // SOLO solicita unirse al canal por dependencia
-                // Echo.private(`dependencia.${dependenciaId}`)
-                //     .listen('NuevoDocumentoEvent', (e) => {
-                //         console.log('Notificación de dependencia recibida:', e);
-                //     });
-                console.log('depen--');
                 Echo.private('dependencia.' + depenId)
                     .listen('.DocumentoRecibido', (e) => {
                         console.log('Notificación de oficina recibida');
@@ -196,18 +213,18 @@
                         if (documentoEnEdicionId && String(e.iddocument) === String(documentoEnEdicionId)) {
                             console.log('¡El documento actual fue recepcionado por otra dependencia!');
                             // Verificamos si hay DataTable o ejecutamos directamente la alerta
-                                                    console.log('01');
+                            console.log('01');
                             if ($.fn.DataTable.isDataTable('#datatablesSimple')) {
-                                                        console.log('02');
+                                console.log('02');
                                 $('#datatablesSimple').DataTable().ajax.reload(null, false);
                                 $('#datatablesSimple_m').DataTable().ajax.reload(null, false);
 
                             } else {
                                 procesarNotificacionNoEditar(e);
-                                                        console.log('03');
+                                console.log('03');
                             }
                         } else {
-                                                    console.log('04');
+                            console.log('04');
                             console.log('El evento es para otro documento. Ignorando alerta...');
 
                             // Opcional: Si estás en una lista (DataTable general) y quieres que se actualice la tabla
@@ -221,15 +238,6 @@
                                 // $('#datatablesS').DataTable().ajax.reload(null, false);
                             }
                         }
-                        // if ($.fn.DataTable.isDataTable('#datatablesSimple')) {
-                        //     console.log('Recargando DataTable...222');
-                        //     $('#datatablesSimple').DataTable().ajax.reload(null, false);
-                        //     $('#datatablesSimple_m').DataTable().ajax.reload(null, false);
-                        //     // El 'false' es para que no se resetee la paginación al recargar
-                        // } else {
-                        //     console.log('NO --- Recargando DataTable...');
-                        //     procesarNotificacionNoEditar(e);
-                        // }
                     });
                 Echo.private('dependencia.' + depenId)
                     .listen('.editarDocumento', (e) => {
@@ -237,15 +245,11 @@
                         procesarNotificacion(e);
                     });
 
-            }
-
-            // --- CANAL PERSONAL (Docente, Alumno, etc) ---
-
-
-            // --- CANAL DE DEPENDENCIA (Oficinas) ---
-            // Solo escuchamos si el rol activo es de oficina
-            if (depenId && !['docente', 'alumno', 'egresado', 'postulante'].includes(activeRole)) {
-
+                Echo.private('dependencia.' + depenId)
+                    .listen('.observacionesRecibido', (e) => {
+                        console.log('Documento observado:', e);
+                        procesarNotificacionesObservado(e);
+                    });
             }
         });
     </script>

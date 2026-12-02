@@ -149,6 +149,22 @@
                         todas</a>
                 </div>
             </li>
+
+            <li class="nav-item dropdown">
+                <a class="nav-link" data-toggle="dropdown" href="#">
+                    <i class="far fa-eye"></i>
+                    <span id="badge-alerts"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                        Observaciones ---</span>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                        todas</a>
+                </div>
+            </li>
         @endcan
 
         @can('rol-docente')
@@ -169,9 +185,24 @@
                     {{-- <a href="{{ route('docente.bandejaDoce') }}" class="dropdown-item dropdown-footer">Ver todas no.</a> --}}
                 </div>
             </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link" data-toggle="dropdown" href="#">
+                    <i class="far fa-eye"></i>
+                    <span id="badge-alerts"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                        Observaciones ---</span>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                        todas</a>
+                </div>
+            </li>
         @endcan
 
-        {{-- @can('rol-egresado')
+        @can('rol-egresado')
             <li class="nav-item dropdown">
                 <a class="nav-link" data-toggle="dropdown" href="#">
                     <i class="far fa-bell"></i>
@@ -184,10 +215,62 @@
                         notificaciones</span>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('docente.bandejaDoce') }}" class="dropdown-item dropdown-footer">Ver todas no.</a>
+                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver todas
+                        no.</a>
                 </div>
             </li>
-        @endcan --}}
+
+            <li class="nav-item dropdown">
+                <a class="nav-link" data-toggle="dropdown" href="#">
+                    <i class="far fa-eye"></i>
+                    <span id="badge-alerts"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                        Observaciones ---</span>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                        todas</a>
+                </div>
+            </li>
+        @endcan
+
+        @can('rol-alumno')
+            <li class="nav-item dropdown">
+                <a class="nav-link" data-toggle="dropdown" href="#">
+                    <i class="far fa-bell"></i>
+                    <span id="badge-alerts"
+                        class="badge badge-danger navbar-badge">{{ $cont_est[0]->cont_estado == 0 ? '' : $cont_est[0]->cont_estado }}</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                    <span class="dropdown-item dropdown-header"
+                        id="noti-count">{{ $cont_est[0]->cont_estado == 0 ? '0' : $cont_est[0]->cont_estado }}
+                        notificaciones</span>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver todas
+                        no.</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a class="nav-link" data-toggle="dropdown" href="#">
+                    <i class="far fa-eye"></i>
+                    <span id="badge-alerts"
+                        class="badge badge-danger navbar-badge">{{ $cont_observados[0]->total == 0 ? '' : $cont_observados[0]->total }}</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                    <span class="dropdown-item dropdown-header" id="noti-count">{{ $cont_observados[0]->total }}
+                        Observaciones ---</span>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ route('documentario.mesapar.bandeja') }}" class="dropdown-item dropdown-footer">Ver
+                        todas</a>
+                </div>
+            </li>
+        @endcan
         {{-- @if (session('dependencia_id') != 1)
             <li class="nav-item dropdown">
                 <a class="nav-link" data-toggle="dropdown" href="#">
