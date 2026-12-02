@@ -1412,7 +1412,7 @@ class mesaPartes extends Controller
             'folio'            => 'required|numeric|min:1',
             'asunto'           => 'required|string|min:1',
             'para_su'          => 'required|not_in:0',
-            'reemplazar_pdf.*' => 'nullable|file|mimes:pdf|max:5120',
+            'reemplazar_pdf.*' => 'nullable|file|mimes:pdf|max:20480',
         ];
 
         // Validar que al menos haya un destino seleccionado
