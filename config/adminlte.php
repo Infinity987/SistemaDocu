@@ -717,12 +717,12 @@ return [
             'active' => ['reporDepen*'],
             'can' => 'rol-documentario'
         ],
-        // [
-        //     'text' => 'Investigación',
-        //     'route' => 'documentario.reporDepen.index',
-        //     'icon' => 'fas fa-microscope',
-        //     'can' => 'rol-investigacion',
-        // ],
+        [
+            'text' => 'Investigación',
+            'route' => 'documentario.resoluciones.index',
+            'icon' => 'fas fa-microscope',
+            'can' => 'rol-investigacion',
+        ],
         // FIN TRAMITE DOCUMENTARIO
 
         ['header' => 'ALUMNO', 'can' => 'alumno.index',],
