@@ -260,7 +260,7 @@ public function buscarDocentes()
             'asunto' => 'required|string|min:5',
             // 'recomendaciones' => 'required|string|min:5',
             'entregaOpciones' => 'required|integer',
-            'archivo_virtual' => 'nullable|file|mimes:pdf|max:2048',
+            'archivo_virtual' => 'nullable|file|mimes:pdf|max:10048',
             'idTipoDocumento' => 'required|integer',
             'tipo_destinatario' => 'required|in:dependencia,docente,egresado,externo', // ✅ Agregado 'externo'
         ];
