@@ -4,7 +4,7 @@
 
 @section('content_header')
     @canany(['documentario.mesapar.index', 'alumno.matricula.index', 'docente.index'])
-        <div class="callout callout-danger">
+        <div class="callout callout-danger shadow-lg">
             <section class="content-header p-0">
                 <div class="container-fluid">
                     <div class="row">
@@ -37,7 +37,7 @@
                 <div class="row">
                     <div class="col-12 mb-1">
                         <!-- Button trigger modal -->
-                        <button type="button" class="btn btn-success" data-toggle="modal" data-target="#exampleModalCenter">
+                        <button type="button" class="btn btn-success shadow-lg" data-toggle="modal" data-target="#exampleModalCenter">
                             <i class="fas fa-sign-in-alt"></i> Crear nuevo registro
                         </button>
 
@@ -75,7 +75,10 @@
                                                                 name="tipo_documento">
                                                                 <option value="0">Seleccione tipo documento ...
                                                                 </option>
-                                                                @if (session('dependencia_id') == 24 || session('dependencia_id') == 5 || session('dependencia_id') == 4 || session('dependencia_id') == 2)
+                                                                @if (session('dependencia_id') == 24 ||
+                                                                        session('dependencia_id') == 5 ||
+                                                                        session('dependencia_id') == 4 ||
+                                                                        session('dependencia_id') == 2)
                                                                     <option value="1">Fut</option>
                                                                 @endif
                                                                 <option value="2">Oficios</option>
@@ -180,21 +183,6 @@
                                                             <span id="alumnos_select_error" class="text-danger"></span>
                                                         </div>
                                                     </div>
-
-                                                    {{-- <div class="col-md-12" id="container_personal_dependencia"
-                                                        style="display: none;">
-                                                        <div class="form-group">
-                                                            <label class="text-primary"><i class="fas fa-users"></i>
-                                                                Seleccionar Personal de la Dependencia</label>
-                                                            <select id="personal_select" class="form-control select2"
-                                                                name="personal_especifico[]" multiple>
-                                                            </select>
-                                                            <small class="text-muted">Nota: Al seleccionar personal específico,
-                                                                el documento se dirigirá únicamente a ellos dentro de esta
-                                                                dependencia.</small>
-                                                            <span id="personal_select_error" class="text-danger"></span>
-                                                        </div>
-                                                    </div> --}}
 
                                                     @if (session('active_role_name') == 'Dirección')
                                                         <div class="col-sm-3 text-center">
@@ -325,7 +313,10 @@
 
                 <!-- tipos de documentos -->
                 <div class="row justify-content-center pb-2">
-                    @if (session('dependencia_id') == 24 || session('dependencia_id') == 5 || session('dependencia_id') == 4 || session('dependencia_id') == 2)
+                    @if (session('dependencia_id') == 24 ||
+                            session('dependencia_id') == 5 ||
+                            session('dependencia_id') == 4 ||
+                            session('dependencia_id') == 2)
                         <div class="col-lg-2 col-sm-6 pb-1 pt-1">
                             <button data-tipo="1" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
                                     class="far fa-file-alt"></i>
@@ -342,33 +333,36 @@
                                 class="far fa-file-alt"></i>
                             Informes</button>
                     </div>
-                    <div class="col-lg-2 col-sm-6 pb-1 pt-1">
-                        <button data-tipo="4" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
-                                class="far fa-file-alt"></i>
-                            Requerimientos</button>
-                    </div>
 
-                    <div class="col-lg-2 col-sm-6 pb-1 pt-1">
-                        <button data-tipo="5" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
-                                class="far fa-file-alt"></i>
-                            Memorándum</button>
-                    </div>
-                    <div class="col-lg-2 col-sm-6 pb-1 pt-1">
-                        <button data-tipo="6" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
-                                class="far fa-file-alt"></i>
-                            Memorándum Multi.</button>
-                    </div>
-                    <div class="col-lg-2 col-sm-6 pb-1 pt-1">
-                        <button data-tipo="7" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
-                                class="far fa-file-alt"></i>
-                            Resoluciones</button>
-                    </div>
+                    @if (session('dependencia_id') != 4 && session('dependencia_id') != 5)
+                        <div class="col-lg-2 col-sm-6 pb-1 pt-1">
+                            <button data-tipo="4" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
+                                    class="far fa-file-alt"></i>
+                                Requerimientos</button>
+                        </div>
 
-                    <div class="col-lg-2 col-sm-6 pb-1 pt-1">
-                        <button data-tipo="8" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
-                                class="far fa-file-alt"></i>
-                            Otros</button>
-                    </div>
+                        <div class="col-lg-2 col-sm-6 pb-1 pt-1">
+                            <button data-tipo="5" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
+                                    class="far fa-file-alt"></i>
+                                Memorándum</button>
+                        </div>
+                        <div class="col-lg-2 col-sm-6 pb-1 pt-1">
+                            <button data-tipo="6" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
+                                    class="far fa-file-alt"></i>
+                                Memorándum Multi.</button>
+                        </div>
+                        <div class="col-lg-2 col-sm-6 pb-1 pt-1">
+                            <button data-tipo="7" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
+                                    class="far fa-file-alt"></i>
+                                Resoluciones</button>
+                        </div>
+
+                        <div class="col-lg-2 col-sm-6 pb-1 pt-1">
+                            <button data-tipo="8" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
+                                    class="far fa-file-alt"></i>
+                                Otros</button>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- tabla documentos -->
@@ -416,9 +410,7 @@
                     </div>
                 </div>
             </div>
-            {{-- ========================================== --}}
-            {{-- MODAL PARA PREVISUALIZAR PDF              --}}
-            {{-- ========================================== --}}
+
             <div class="modal fade" id="modalPreviewPdf" tabindex="-1" role="dialog"
                 aria-labelledby="modalPreviewPdfLabel" aria-hidden="true">
                 <div class="modal-dialog modal-xl" role="document">
@@ -842,7 +834,8 @@
             //     $('.tipo-btn[data-tipo="2"]').click();
             // }
 
-            if ({{ session('dependencia_id') }} == 24 || {{ session('dependencia_id') }} == 5 || {{ session('dependencia_id') }} == 4 || {{ session('dependencia_id') }} == 2) {
+            if ({{ session('dependencia_id') }} == 24 || {{ session('dependencia_id') }} == 5 ||
+                {{ session('dependencia_id') }} == 4 || {{ session('dependencia_id') }} == 2) {
                 $('.tipo-btn[data-tipo="1"]').removeClass('bg-gradient-info').addClass(
                     'bg-gradient-primary active');
                 cargarTabla(1);
