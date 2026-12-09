@@ -2,6 +2,117 @@
 
 @section('title', 'Gestión de Requisitos - ' . $tramite->nombre)
 
+@section('css')
+    {{-- Estilos de DataTables --}}
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap4.min.css">
+    
+    {{-- ✅ ESTILOS PERSONALIZADOS PARA LOOK FORMAL --}}
+    <style>
+        /* Contenedor de la tarjeta con sombra suave y bordes redondeados */
+        .card {
+            border: none;
+            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.05);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        /* Encabezado de la tabla: Formal y profesional */
+        #tablaRequisitos thead th {
+            background-color: #2c3e50; /* Azul oscuro institucional */
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #1a252f;
+            padding: 14px 15px;
+        }
+
+        /* Celdas del cuerpo: Espaciado limpio y tipografía legible */
+        #tablaRequisitos tbody td {
+            padding: 12px 15px;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            color: #343a40;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        /* Efecto hover elegante y sutil */
+        #tablaRequisitos tbody tr:hover {
+            background-color: #f1f5f9 !important;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        /* Filas alternas para mejor lectura */
+        #tablaRequisitos tbody tr:nth-of-type(even) {
+            background-color: #fafbfc;
+        }
+
+        /* Estilizar controles de DataTables (Búsqueda, Mostrar) */
+        .dataTables_wrapper .dataTables_length select,
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.875rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .dataTables_wrapper .dataTables_filter input:focus {
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        /* Paginación moderna y limpia */
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            padding: 6px 12px;
+            margin-left: 4px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            color: #495057 !important;
+            background: #ffffff;
+            transition: all 0.2s;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: #007bff !important;
+            color: #ffffff !important;
+            border-color: #007bff;
+            font-weight: 600;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #e9ecef !important;
+            border-color: #ced4da;
+            color: #007bff !important;
+        }
+
+        /* Badges más limpios y compactos */
+        #tablaRequisitos .badge {
+            font-weight: 500;
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+        }
+
+        /* Botones de acción más compactos */
+        #tablaRequisitos .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+        }
+        
+        /* Quitar borde derecho de la última columna para un look más limpio */
+        #tablaRequisitos thead th:last-child,
+        #tablaRequisitos tbody td:last-child {
+            border-right: none;
+        }
+    </style>
+@stop
+
 @section('content_header')
     <div class="callout callout-warning">
         <section class="content-header p-0">
@@ -66,128 +177,128 @@
         </div>
 
         {{-- Tabla de Requisitos --}}
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-list"></i> Requisitos Configurados ({{ count($requisitos) }})
-                </h3>
-            </div>
-            <div class="card-body table-responsive p-0">
-                <table class="table table-hover table-striped">
-                    <thead>
-    <tr>
-        <th style="width: 5%">Orden</th>
-        <th style="width: 8%">Código</th>
-        <th style="width: 20%">Nombre</th>
-        <th style="width: 15%">Tipo</th>
-        <th style="width: 15%">Oficina Emisora</th>
-        <th style="width: 8%">Obligatorio</th>
-        <th style="width: 20%">Requisitos</th>
-        <th style="width: 9%">Acciones</th>
-    </tr>
-</thead>
-                    <tbody>
-                        @forelse ($requisitos as $req)
-                            <tr>
-                                <td class="text-center">{{ $req->orden }}</td>
-                                <td><span class="badge badge-primary">{{ $req->codigo_requisito }}</span></td>
-                                <td>
-                                    <strong>{{ $req->nombre_requisito }}</strong>
-                                    @if ($req->descripcion_corta)
-                                        <br><small class="text-muted">{{ $req->descripcion_corta }}</small>
-                                    @endif
-                                </td>
-                                <td>
-                                    @php
-                                        $tipoClass = match($req->tipo_requisito) {
-                                            'archivo_alumno' => 'badge-info',
-                                            'documento_interno' => 'badge-warning',
-                                            'pago' => 'badge-success',
-                                            'condicion' => 'badge-secondary',
-                                            default => 'badge-secondary',
-                                        };
-                                    @endphp
-                                    <span class="badge {{ $tipoClass }}">
-                                        {{ str_replace('_', ' ', ucfirst($req->tipo_requisito)) }}
-                                    </span>
-                                </td>
-                                <td>
-                                    @if ($req->oficina_emisora_id)
-                                        <span class="text-primary">
-                                            <i class="fas fa-building"></i> {{ $req->oficina_emisora_nombre }}
-                                        </span>
-                                    @else
-                                        <span class="text-muted">-</span>
-                                    @endif
-                                </td>
-                                <td class="text-center">
-                                    @if ($req->es_obligatorio)
-                                        <i class="fas fa-check-circle text-success"></i>
-                                    @else
-                                        <i class="fas fa-times-circle text-muted"></i>
-                                    @endif
-                                </td>
-                                 <td>
-            @if ($req->descripcion)
-                <div class="small">
-                    <ul class="list-unstyled mb-0 pl-2">
-                        @foreach (explode("\n", $req->descripcion) as $parte)
-                            @if (trim($parte) !== '')
-                                <li class="text-dark mb-1">
-                                    <i class="fas fa-check-circle text-success mr-1" style="font-size: 0.7rem;"></i>
-                                    {{ trim($parte) }}
-                                </li>
+       {{-- Tabla de Requisitos con DataTables --}}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i> Requisitos Configurados
+        </h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table id="tablaRequisitos" class="table table-hover table-striped display" style="width:100%">
+            <thead>
+                <tr>
+                    <th style="width: 5%">Orden</th>
+                    <th style="width: 8%">Código</th>
+                    <th style="width: 20%">Nombre</th>
+                    <th style="width: 12%">Tipo</th>
+                    <th style="width: 15%">Oficina Emisora</th>
+                    <th style="width: 8%">Obligatorio</th>
+                    <th style="width: 23%">Requisitos (Partes)</th>
+                    <th style="width: 9%" class="no-sort">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($requisitos as $req)
+                    <tr>
+                        <td class="text-center">{{ $req->orden }}</td>
+                        <td><span class="badge badge-primary">{{ $req->codigo_requisito }}</span></td>
+                        <td>
+                            <strong>{{ $req->nombre_requisito }}</strong>
+                            @if ($req->descripcion_corta)
+                                <br><small class="text-muted">{{ $req->descripcion_corta }}</small>
                             @endif
-                        @endforeach
-                    </ul>
-                </div>
-            @else
-                <span class="text-muted small"><i class="fas fa-info-circle"></i> Sin partes definidas</span>
-            @endif
-        </td>
-                                <td>
-                                    {{-- ✅ Botón Editar con TODOS los data-* attributes --}}
-                                    <button type="button" class="btn btn-sm btn-primary btn-editar" 
-                                            data-id="{{ $req->id }}"
-                                            data-codigo="{{ $req->codigo_requisito }}"
-                                            data-nombre="{{ $req->nombre_requisito }}"
-                                            data-descripcion="{{ $req->descripcion }}"
-                                            data-tipo-archivo="{{ $req->tipo_archivo }}"
-                                            data-tipo-requisito="{{ $req->tipo_requisito }}"
-                                            data-oficina="{{ $req->oficina_emisora_id }}"
-                                            data-descripcion-corta="{{ $req->descripcion_corta }}"
-                                            data-orden="{{ $req->orden }}"
-                                            data-obligatorio="{{ $req->es_obligatorio }}"
-                                            data-toggle="modal" 
-                                            data-target="#modalEditarRequisito">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
+                        </td>
+                        <td>
+                            @php
+                                $tipoClass = match($req->tipo_requisito) {
+                                    'archivo_alumno' => 'badge-info',
+                                    'documento_interno' => 'badge-warning',
+                                    'pago' => 'badge-success',
+                                    'condicion' => 'badge-secondary',
+                                    default => 'badge-secondary',
+                                };
+                            @endphp
+                            <span class="badge {{ $tipoClass }}">
+                                {{ str_replace('_', ' ', ucfirst($req->tipo_requisito)) }}
+                            </span>
+                        </td>
+                        <td>
+                            @if ($req->oficina_emisora_id)
+                                <span class="text-primary">
+                                    <i class="fas fa-building"></i> {{ $req->oficina_emisora_nombre }}
+                                </span>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
+                        <td class="text-center">
+                            @if ($req->es_obligatorio)
+                                <i class="fas fa-check-circle text-success"></i>
+                            @else
+                                <i class="fas fa-times-circle text-muted"></i>
+                            @endif
+                        </td>
+                        <td>
+                            @if ($req->descripcion)
+                                <div class="small">
+                                    <ul class="list-unstyled mb-0 pl-2">
+                                        @foreach (explode("\n", $req->descripcion) as $parte)
+                                            @if (trim($parte) !== '')
+                                                <li class="text-dark mb-1">
+                                                    <i class="fas fa-check-circle text-success mr-1" style="font-size: 0.7rem;"></i>
+                                                    {{ trim($parte) }}
+                                                </li>
+                                            @endif
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @else
+                                <span class="text-muted small"><i class="fas fa-info-circle"></i> Sin partes</span>
+                            @endif
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-primary btn-editar" 
+                                    data-id="{{ $req->id }}"
+                                    data-codigo="{{ $req->codigo_requisito }}"
+                                    data-nombre="{{ $req->nombre_requisito }}"
+                                    data-descripcion="{{ $req->descripcion }}"
+                                    data-tipo-archivo="{{ $req->tipo_archivo }}"
+                                    data-tipo-requisito="{{ $req->tipo_requisito }}"
+                                    data-oficina="{{ $req->oficina_emisora_id }}"
+                                    data-descripcion-corta="{{ $req->descripcion_corta }}"
+                                    data-orden="{{ $req->orden }}"
+                                    data-obligatorio="{{ $req->es_obligatorio }}"
+                                    data-toggle="modal" 
+                                    data-target="#modalEditarRequisito">
+                                <i class="fas fa-edit"></i>
+                            </button>
 
-                                    {{-- Botón Eliminar --}}
-                                    <form action="{{ route('documentario.bachillertitulo.destroy', [$tramite_id, $req->id]) }}" 
-                                          method="POST" class="d-inline"
-                                          onsubmit="return confirm('¿Estás seguro de eliminar este requisito?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="text-center text-muted py-4">
-                                    <i class="fas fa-inbox fa-3x mb-3"></i>
-                                    <p>No hay requisitos configurados para este trámite.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                            <button type="button" class="btn btn-sm btn-danger btn-eliminar-requisito" 
+                                    data-id="{{ $req->id }}"
+                                    data-nombre="{{ $req->nombre_requisito }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
 
+                            <form action="{{ route('documentario.bachillertitulo.destroy', [$tramite_id, $req->id]) }}" 
+                                  method="POST" class="d-none" id="form-eliminar-{{ $req->id }}">
+                                @csrf
+                                @method('DELETE')
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>No hay requisitos configurados para este trámite.</p>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
     </div>
 
     {{-- ========================================== --}}
@@ -242,35 +353,25 @@
 
                         <div class="form-group">
                             <label>Nombre del Requisito *</label>
-                            <input type="text" name="nombre_requisito" class="form-control" required maxlength="255" 
-                                   placeholder="Ej: Constancia de No Adeudar">
+                            <input type="text" name="nombre_requisito" class="form-control" required maxlength="255" placeholder="Ej: Constancia de No Adeudar">
                         </div>
 
                         <div class="form-group">
                             <label>Descripción Corta</label>
-                            <input type="text" name="descripcion_corta" class="form-control" maxlength="100" 
-                                   placeholder="Ej: Constancia de No Adeudar de Tesorería">
+                            <input type="text" name="descripcion_corta" class="form-control" maxlength="100" placeholder="Ej: Constancia de No Adeudar de Tesorería">
                         </div>
 
-                       <div class="form-group">
-    <label>
-        <i class="fas fa-list-ol text-primary"></i> Partes / Pasos del Requisito
-        <small class="text-muted d-block">
-            Agrega cada paso o sub-requisito por separado. Se mostrarán como lista numerada al alumno.
-        </small>
-    </label>
-    
-    <div id="partes-container" class="border rounded p-2 bg-light">
-        <!-- Los inputs dinámicos se agregarán aquí -->
-    </div>
-    
-    <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="btn-agregar-parte">
-        <i class="fas fa-plus-circle"></i> Agregar parte
-    </button>
-    
-    <!-- Campo oculto que recibirá la descripción concatenada -->
-    <input type="hidden" name="descripcion" id="descripcion_concatenada">
-</div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-list-ol text-primary"></i> Partes / Pasos del Requisito
+                                <small class="text-muted d-block">Agrega cada paso o sub-requisito por separado. Se mostrarán como lista numerada al alumno.</small>
+                            </label>
+                            <div id="partes-container" class="border rounded p-2 bg-light"></div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="btn-agregar-parte">
+                                <i class="fas fa-plus-circle"></i> Agregar parte
+                            </button>
+                            <input type="hidden" name="descripcion" id="descripcion_concatenada">
+                        </div>
 
                         <div class="row">
                             <div class="col-md-6">
@@ -366,19 +467,14 @@
                             <input type="text" name="descripcion_corta" id="edit_descripcion_corta" class="form-control" maxlength="100">
                         </div>
 
-                       <div class="form-group">
-    <label><i class="fas fa-list-ol text-primary"></i> Partes / Pasos del Requisito</label>
-    
-    <div id="partes-container-editar" class="border rounded p-2 bg-light">
-        <!-- Inputs dinámicos -->
-    </div>
-    
-    <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="btn-agregar-parte-editar">
-        <i class="fas fa-plus-circle"></i> Agregar parte
-    </button>
-    
-    <input type="hidden" name="descripcion" id="descripcion_concatenada_editar">
-</div>
+                        <div class="form-group">
+                            <label><i class="fas fa-list-ol text-primary"></i> Partes / Pasos del Requisito</label>
+                            <div id="partes-container-editar" class="border rounded p-2 bg-light"></div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="btn-agregar-parte-editar">
+                                <i class="fas fa-plus-circle"></i> Agregar parte
+                            </button>
+                            <input type="hidden" name="descripcion" id="descripcion_concatenada_editar">
+                        </div>
 
                         <div class="row">
                             <div class="col-md-6">
@@ -415,8 +511,32 @@
 @stop
 
 @section('js')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap4.min.js"></script>
+
+       <script>
+        $(document).ready(function() {
+            $('#tablaRequisitos').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json" // Traducción al español
+                },
+                "pageLength": 10, // Mostrar 10 registros por página
+                "order": [[0, "asc"]], // Ordenar por la columna "Orden" (índice 0) de forma ascendente
+                "columnDefs": [
+                    { "orderable": false, "targets": [7] }, // Desactivar ordenamiento en la columna "Acciones" (índice 7)
+                    { "searchable": false, "targets": [7] } // Desactivar búsqueda en la columna "Acciones"
+                ],
+                "responsive": true // Hace que la tabla se adapte a móviles
+            });
+        });
+    </script>
     <script>
-        // Llenar modal de edición con datos del requisito
+        // ============================================
+        // 1. LLENAR MODAL DE EDICIÓN
+        // ============================================
         $(document).on('click', '.btn-editar', function() {
             let id = $(this).data('id');
             let codigo = $(this).data('codigo');
@@ -437,179 +557,185 @@
             $('#edit_orden').val(orden);
             $('#edit_codigo').val(codigo);
             $('#edit_nombre').val(nombre);
-            $('#edit_descripcion').val(descripcion);
             $('#edit_tipo_archivo').val(tipoArchivo);
             $('#edit_tipo_requisito').val(tipoRequisito);
             $('#edit_oficina').val(oficina);
             $('#edit_descripcion_corta').val(descripcionCorta);
             $('#edit_obligatorio').val(obligatorio);
-        });
-    </script>
-    <script>
-    // ============================================
-    // CAMPOS DINÁMICOS PARA "PARTES" DEL REQUISITO
-    // ============================================
-    
-    let contadorPartes = 0;
 
-    // Función para agregar un nuevo input de parte
-    function agregarParte(valor = '') {
-        contadorPartes++;
-        const html = `
-            <div class="input-group mb-2 parte-item" data-index="${contadorPartes}">
-                <div class="input-group-prepend">
-                    <span class="input-group-text bg-primary text-white font-weight-bold">
-                        ${contadorPartes}.
-                    </span>
-                </div>
-                <input type="text" 
-                       class="form-control parte-input" 
-                       placeholder="Ej: FUT debidamente llenado" 
-                       value="${valor}">
-                <div class="input-group-append">
-                    <button type="button" class="btn btn-outline-danger btn-eliminar-parte">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>
-            </div>
-        `;
-        $('#partes-container').append(html);
-        actualizarNumeracion();
-    }
-
-    // Función para eliminar una parte
-    $(document).on('click', '.btn-eliminar-parte', function() {
-        $(this).closest('.parte-item').remove();
-        actualizarNumeracion();
-        concatenarPartes();
-    });
-
-    // Función para actualizar la numeración (1., 2., 3., etc.)
-    function actualizarNumeracion() {
-        let numero = 1;
-        $('.parte-item').each(function() {
-            $(this).find('.input-group-text').text(numero + '.');
-            numero++;
-        });
-    }
-
-    // Función para concatenar todas las partes en el campo oculto
-    function concatenarPartes() {
-        let partes = [];
-        let numero = 1;
-        $('.parte-input').each(function() {
-            let valor = $(this).val().trim();
-            if (valor !== '') {
-                partes.push(numero + '. ' + valor);
-                numero++;
+            // ✅ CORREGIDO: Limpiar y llenar el contenedor de edición (no el de agregar)
+            $('#partes-container-editar').empty();
+            contadorPartesEditar = 0;
+            
+            if (descripcion) {
+                let lineas = descripcion.split('\n');
+                lineas.forEach(function(linea) {
+                    let valor = linea.replace(/^\d+\.\s*/, '').trim();
+                    if (valor !== '') {
+                        agregarParteEditar(valor); // ✅ Usar la función correcta
+                    }
+                });
+                concatenarPartesEditar(); // Actualizar el campo oculto
+            } else {
+                $('#descripcion_concatenada_editar').val('');
             }
         });
-        $('#descripcion_concatenada').val(partes.join('\n'));
-    }
 
-    // Escuchar cambios en los inputs para actualizar la descripción
-    $(document).on('input', '.parte-input', function() {
-        concatenarPartes();
-    });
+        // ============================================
+        // 2. CAMPOS DINÁMICOS PARA "AGREGAR"
+        // ============================================
+        let contadorPartes = 0;
 
-    // Botón para agregar nueva parte
-    $('#btn-agregar-parte').on('click', function() {
-        agregarParte();
-    });
+        function agregarParte(valor = '') {
+            contadorPartes++;
+            const html = `
+                <div class="input-group mb-2 parte-item" data-index="${contadorPartes}">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-primary text-white font-weight-bold">${contadorPartes}.</span>
+                    </div>
+                    <input type="text" class="form-control parte-input" placeholder="Ej: FUT debidamente llenado" value="${valor}">
+                    <div class="input-group-append">
+                        <button type="button" class="btn btn-outline-danger btn-eliminar-parte"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`;
+            $('#partes-container').append(html);
+            actualizarNumeracion();
+        }
 
-    // Al enviar el formulario, asegurar que la descripción esté actualizada
-    $('#modalAgregarRequisito form').on('submit', function() {
-        concatenarPartes();
-    });
+        $(document).on('click', '.btn-eliminar-parte', function() {
+            $(this).closest('.parte-item').remove();
+            actualizarNumeracion();
+            concatenarPartes();
+        });
 
-    // ============================================
-    // CARGAR PARTES EXISTENTES AL EDITAR
-    // ============================================
-    $(document).on('click', '.btn-editar', function() {
-        // ... tu código existente de edición ...
-        
-        // Limpiar partes existentes
-        $('#partes-container').empty();
-        contadorPartes = 0;
-        
-        // Si hay descripción, dividirla en partes
-        let descripcion = $(this).data('descripcion');
-        if (descripcion) {
-            let lineas = descripcion.split('\n');
-            lineas.forEach(function(linea) {
-                // Quitar el número inicial (ej: "1. ") si existe
-                let valor = linea.replace(/^\d+\.\s*/, '').trim();
-                if (valor !== '') {
-                    agregarParte(valor);
-                }
+        function actualizarNumeracion() {
+            let numero = 1;
+            $('.parte-item').each(function() {
+                $(this).find('.input-group-text').text(numero + '.');
+                numero++;
             });
         }
-    });
-</script>
-<script>
-    let contadorPartesEditar = 0;
 
-    function agregarParteEditar(valor = '') {
-        contadorPartesEditar++;
-        const html = `
-            <div class="input-group mb-2 parte-item-editar" data-index="${contadorPartesEditar}">
-                <div class="input-group-prepend">
-                    <span class="input-group-text bg-primary text-white font-weight-bold">
-                        ${contadorPartesEditar}.
-                    </span>
-                </div>
-                <input type="text" 
-                       class="form-control parte-input-editar" 
-                       placeholder="Ej: FUT debidamente llenado" 
-                       value="${valor}">
-                <div class="input-group-append">
-                    <button type="button" class="btn btn-outline-danger btn-eliminar-parte-editar">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>
-            </div>
-        `;
-        $('#partes-container-editar').append(html);
-        actualizarNumeracionEditar();
-    }
+        function concatenarPartes() {
+            let partes = [];
+            let numero = 1;
+            $('.parte-input').each(function() {
+                let valor = $(this).val().trim();
+                if (valor !== '') {
+                    partes.push(numero + '. ' + valor);
+                    numero++;
+                }
+            });
+            $('#descripcion_concatenada').val(partes.join('\n'));
+        }
 
-    $(document).on('click', '.btn-eliminar-parte-editar', function() {
-        $(this).closest('.parte-item-editar').remove();
-        actualizarNumeracionEditar();
-        concatenarPartesEditar();
-    });
+        $(document).on('input', '.parte-input', function() { concatenarPartes(); });
+        $('#btn-agregar-parte').on('click', function() { agregarParte(); });
+        $('#modalAgregarRequisito form').on('submit', function() { concatenarPartes(); });
 
-    function actualizarNumeracionEditar() {
-        let numero = 1;
-        $('.parte-item-editar').each(function() {
-            $(this).find('.input-group-text').text(numero + '.');
-            numero++;
+        // ============================================
+        // 3. CAMPOS DINÁMICOS PARA "EDITAR"
+        // ============================================
+        let contadorPartesEditar = 0;
+
+        function agregarParteEditar(valor = '') {
+            contadorPartesEditar++;
+            const html = `
+                <div class="input-group mb-2 parte-item-editar" data-index="${contadorPartesEditar}">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-primary text-white font-weight-bold">${contadorPartesEditar}.</span>
+                    </div>
+                    <input type="text" class="form-control parte-input-editar" placeholder="Ej: FUT debidamente llenado" value="${valor}">
+                    <div class="input-group-append">
+                        <button type="button" class="btn btn-outline-danger btn-eliminar-parte-editar"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`;
+            $('#partes-container-editar').append(html);
+            actualizarNumeracionEditar();
+        }
+
+        $(document).on('click', '.btn-eliminar-parte-editar', function() {
+            $(this).closest('.parte-item-editar').remove();
+            actualizarNumeracionEditar();
+            concatenarPartesEditar();
         });
-    }
 
-    function concatenarPartesEditar() {
-        let partes = [];
-        let numero = 1;
-        $('.parte-input-editar').each(function() {
-            let valor = $(this).val().trim();
-            if (valor !== '') {
-                partes.push(numero + '. ' + valor);
+        function actualizarNumeracionEditar() {
+            let numero = 1;
+            $('.parte-item-editar').each(function() {
+                $(this).find('.input-group-text').text(numero + '.');
                 numero++;
-            }
+            });
+        }
+
+        function concatenarPartesEditar() {
+            let partes = [];
+            let numero = 1;
+            $('.parte-input-editar').each(function() {
+                let valor = $(this).val().trim();
+                if (valor !== '') {
+                    partes.push(numero + '. ' + valor);
+                    numero++;
+                }
+            });
+            $('#descripcion_concatenada_editar').val(partes.join('\n'));
+        }
+
+        $(document).on('input', '.parte-input-editar', function() { concatenarPartesEditar(); });
+        $('#btn-agregar-parte-editar').on('click', function() { agregarParteEditar(); });
+        $('#modalEditarRequisito form').on('submit', function() { concatenarPartesEditar(); });
+
+        // ============================================
+        // 4. PREVENCIÓN DE DOBLE ENVÍO Y SWEETALERT
+        // ============================================
+        $('#modalAgregarRequisito form').on('submit', function() {
+            let btn = $(this).find('button[type="submit"]');
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
         });
-        $('#descripcion_concatenada_editar').val(partes.join('\n'));
-    }
 
-    $(document).on('input', '.parte-input-editar', function() {
-        concatenarPartesEditar();
-    });
+        $('#modalEditarRequisito form').on('submit', function() {
+            let btn = $(this).find('button[type="submit"]');
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Actualizando...');
+        });
 
-    $('#btn-agregar-parte-editar').on('click', function() {
-        agregarParteEditar();
-    });
+        $(document).on('click', '.btn-eliminar-requisito', function(e) {
+            e.preventDefault();
+            let reqId = $(this).data('id');
+            let nombreRequisito = $(this).data('nombre');
+            let form = $(`#form-eliminar-${reqId}`);
+            
+            Swal.fire({
+                title: '¿Eliminar requisito?',
+                html: `Estás a punto de eliminar el requisito:<br><strong>${nombreRequisito}</strong><br><br>Esta acción no se puede deshacer.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
 
-    $('#modalEditarRequisito form').on('submit', function() {
-        concatenarPartesEditar();
-    });
-</script>
+        @if ($errors->any())
+            let errores = @json($errors->all());
+            Swal.fire({
+                title: 'Errores de validación',
+                html: '<ul style="text-align: left;">' + errores.map(e => `<li>${e}</li>`).join('') + '</ul>',
+                icon: 'error',
+                confirmButtonText: 'Entendido'
+            });
+        @endif
+
+        @if (session('success'))
+            Swal.fire({ title: '¡Éxito!', text: "{{ session('success') }}", icon: 'success', timer: 2500, showConfirmButton: false });
+        @endif
+
+        @if (session('error'))
+            Swal.fire({ title: 'Error', text: "{{ session('error') }}", icon: 'error' });
+        @endif
+    </script>
 @stop
