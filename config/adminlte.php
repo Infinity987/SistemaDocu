@@ -707,6 +707,13 @@ return [
             'can' => 'rol-documentario'
         ],
         [
+            'text' => 'TRAMITES BACHILLER/TITULO',
+            'route' => 'documentario.bachillertitulo.index',
+            'icon' => 'fas fa-search',
+            'active' => ['admin/tramitebachillertitulo*'],
+            'can' => 'rol-documentario'
+        ],
+        [
             'header' => 'REPORTES',
             'can' => 'rol-documentario'
         ],
@@ -753,6 +760,15 @@ return [
             'route' => 'documentario.searchDocu.index',
             'icon' => 'fas fa-search',
             'active' => ['admin/searchDocu*'],
+            'can' => 'egresado.index'
+        ],
+
+         ['header' => 'Bachiller/Titulacion', 'can' => 'egresado.index',],
+         [
+            'text' => 'Bachiller',
+            'route' => 'egresado.bachiller.index',
+            'icon' => 'fas fa-eye',            
+            'active' => ['egresado/bachiller*'],
             'can' => 'egresado.index'
         ],
         // FIN TRAMITE DE EGRESADO
