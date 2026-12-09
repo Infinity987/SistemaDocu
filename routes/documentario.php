@@ -18,6 +18,7 @@ use App\Http\Controllers\documentario\resoluciones;
 use App\Http\Controllers\Admin\OficinaController;
 use App\Http\Controllers\ReporteUsuariosController;
 use App\Http\Controllers\documentario\ObservacionesController;
+use App\Http\Controllers\documentario\RequisitosAdminController;
 
 
 Route::resource('users', UserController::class)->names('admin.users');
@@ -93,3 +94,13 @@ Route::post('/observacion/registrar', [bandeja::class, 'registrarObservacion'])-
 Route::get('/', [ObservacionesController::class, 'index'])->name('observaciones.index');
 Route::get('/detalle/{id}', [ObservacionesController::class, 'detalle'])->name('observaciones.detalle');
 Route::post('/subsanar', [ObservacionesController::class, 'subsanar'])->name('observaciones.subsanar');
+
+//rutas de tramite
+// Ruta 1: Listar TODOS los trámites (para el menú principal)
+Route::get('/tramites', [RequisitosAdminController::class, 'indexTramites'])->name('bachillertitulo.index');
+
+// Ruta 2: Ver/Gestionar requisitos de UN trámite específico
+Route::get('/tramite/{tramite_id}', [RequisitosAdminController::class, 'index'])->name('bachillertitulo.requisitos');
+Route::post('/tramite/{tramite_id}', [RequisitosAdminController::class, 'store'])->name('bachillertitulo.store');
+Route::put('/tramite/{tramite_id}/{requisito_id}', [RequisitosAdminController::class, 'update'])->name('bachillertitulo.update');
+Route::delete('/tramite/{tramite_id}/{requisito_id}', [RequisitosAdminController::class, 'destroy'])->name('bachillertitulo.destroy');

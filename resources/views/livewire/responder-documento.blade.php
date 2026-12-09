@@ -64,31 +64,44 @@
                     <!-- Campos dinámicos según selección -->
                     <div class="col-12 mt-3">
                         @if($tipo_destinatario === 'dependencia')
-                            <div x-data="{ open: false, search: '' }">
-                                <label class="form-label fw-semibold">Seleccione la Oficina de Destino</label>
-                                <div class="position-relative">
-                                    <input type="text" class="form-control form-control-lg border-primary-subtle" 
-                                        :placeholder="search || '{{ $oficina_destino ? collect($dependencias)->firstWhere("iddependencias", $oficina_destino)->nombre_dependencia : "Escriba para buscar la oficina..." }}'"
-                                        @click="open = !open" @click.outside="open = false" x-model="search" @input="open = true" readonly style="cursor: pointer;">
-                                    <i class="fas fa-search position-absolute" style="right: 15px; top: 18px; color: #adb5bd;"></i>
-                                    
-                                    <div x-show="open" x-transition class="position-absolute w-100 bg-white border rounded shadow mt-1" style="z-index: 1000; max-height: 250px; overflow-y: auto;">
-                                        <div class="p-2 border-bottom bg-light sticky-top">
-                                            <input type="text" class="form-control form-control-sm" placeholder="Filtrar..." x-model="search" @click.stop>
-                                        </div>
-                                        @foreach ($dependencias as $oficina)
-                                            <div x-show="search === '' || '{{ $oficina->nombre_dependencia }}'.toLowerCase().includes(search.toLowerCase())"
-                                                @click="$wire.set('oficina_destino', {{ $oficina->iddependencias }}); open = false; search = ''"
-                                                class="p-3 hover-bg-light cursor-pointer border-bottom" style="cursor: pointer;"
-                                                :class="{ 'bg-primary text-white': {{ $oficina->iddependencias }} == $wire.oficina_destino }">
-                                                {{ $oficina->nombre_dependencia }}
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                                @error('oficina_destino') <small class="text-danger mt-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</small> @enderror
-                            </div>
-                        @endif
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Buscar y seleccionar Oficinas de Destino <span class="text-danger">*</span></label>
+        <input type="text" wire:model.live.debounce.300ms="busquedaDependencia" 
+               class="form-control form-control-lg" 
+               placeholder="Escriba el nombre de la oficina...">
+        
+        @if(count($resultadosDependencias) > 0)
+            <div class="list-group mt-2 shadow-sm" style="max-height: 200px; overflow-y: auto; z-index: 1000;">
+                @foreach($resultadosDependencias as $oficina)
+                    <button type="button" wire:click="agregarDependencia({{ $oficina->id }})" 
+                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-building me-2 text-muted"></i> {{ $oficina->nombre }}</span>
+                        <i class="fas fa-plus-circle text-primary"></i>
+                    </button>
+                @endforeach
+            </div>
+        @endif
+
+        @if(count($dependenciasSeleccionadasInfo) > 0)
+            <div class="mt-3 p-3 bg-light rounded border">
+                <small class="text-muted fw-bold d-block mb-2">
+                    Oficinas seleccionadas ({{ count($dependencias_seleccionadas) }}):
+                </small>
+                @foreach($dependenciasSeleccionadasInfo as $id => $nombre)
+                    <span class="badge bg-primary me-1 mb-1 p-2 fw-normal">
+                        <i class="fas fa-building me-1"></i> {{ $nombre }}
+                        <button type="button" wire:click="removerDependencia({{ $id }})" 
+                                class="btn-close btn-close-white ms-2" style="font-size: 0.6rem;"></button>
+                    </span>
+                @endforeach
+            </div>
+        @endif
+
+        @error('dependencias_seleccionadas') 
+            <small class="text-danger mt-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</small> 
+        @enderror
+    </div>
+@endif
 
                         @if($tipo_destinatario === 'docente')
                             <label class="form-label fw-semibold">Buscar y seleccionar Docentes</label>

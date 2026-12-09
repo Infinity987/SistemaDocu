@@ -20,7 +20,7 @@ class ResponderDocumento extends Component
     public $dependencia;
     public $folio;
     public $asunto;
-    public $oficina_destino;
+    public $oficina_destino = [];
     public $tramite_documento;
     public $recomendaciones;
     public $entregaOpciones;
@@ -55,6 +55,10 @@ public $agregarReferencia = false;
     public $egresados_seleccionados = [];
     public $egresadosSeleccionadosInfo = [];
 public $mensajeErrorJefe = null;
+public $busquedaDependencia = '';
+public $resultadosDependencias = [];
+public $dependencias_seleccionadas = [];
+public $dependenciasSeleccionadasInfo = [];
 
      // ✅ Método auxiliar para saber si el tipo seleccionado es Visto Bueno
     public function esVistoBueno()
@@ -80,11 +84,12 @@ public $mensajeErrorJefe = null;
                     // Opcional: Agregamos un prefijo para que quede clarísimo que es un V.B
                     $this->asunto = "VISTO BUENO: " . $asuntoOriginal;
                 }
-            } else {
-                // Si cambia a otro tipo de documento (ej. Oficio), limpiamos el asunto para que lo escriba
-                // $this->asunto = ''; 
-            }
+            } 
         }
+
+         if ($property === 'busquedaDependencia' && strlen($value) >= 2) {
+        $this->buscarDependencias();
+    }
         
         // 👇 Búsqueda en tiempo real para docentes
         if ($property === 'busquedaDocente' && strlen($value) >= 2) {
@@ -193,6 +198,48 @@ public function buscarDocentes()
             ->toArray();
     }
 
+    public function buscarDependencias()
+{
+    if (strlen($this->busquedaDependencia) < 2) {
+        $this->resultadosDependencias = [];
+        return;
+    }
+
+    $this->resultadosDependencias = DB::connection('mysql_documentario')
+        ->table('dependencias')
+        ->where('nombre_dependencia', 'like', "%{$this->busquedaDependencia}%")
+        ->select('iddependencias as id', 'nombre_dependencia as nombre')
+        ->limit(10)
+        ->get()
+        ->toArray();
+}
+
+public function agregarDependencia($id)
+{
+    if (!in_array($id, $this->dependencias_seleccionadas)) {
+        $this->dependencias_seleccionadas[] = $id;
+        
+        $dependencia = DB::connection('mysql_documentario')
+            ->table('dependencias')
+            ->where('iddependencias', $id)
+            ->select('iddependencias as id', 'nombre_dependencia as nombre')
+            ->first();
+        
+        if ($dependencia) {
+            $this->dependenciasSeleccionadasInfo[$id] = $dependencia->nombre;
+        }
+    }
+    
+    $this->busquedaDependencia = '';
+    $this->resultadosDependencias = [];
+}
+
+public function removerDependencia($id)
+{
+    $this->dependencias_seleccionadas = array_values(array_diff($this->dependencias_seleccionadas, [$id]));
+    unset($this->dependenciasSeleccionadasInfo[$id]);
+}
+
      public function agregarEgresado($id)
     {
         if (!in_array($id, $this->egresados_seleccionados)) {
@@ -266,8 +313,9 @@ public function buscarDocentes()
         ];
 
         if ($this->tipo_destinatario === 'dependencia') {
-            $rules['oficina_destino'] = 'required|integer';
-        } elseif ($this->tipo_destinatario === 'docente') {
+    $rules['dependencias_seleccionadas'] = 'required|array|min:1';
+    $rules['oficina_destino.*'] = 'integer|exists:mysql_documentario.dependencias,iddependencias';
+} elseif ($this->tipo_destinatario === 'docente') {
             $rules['docentes_seleccionados'] = 'required|array|min:1';
         } elseif ($this->tipo_destinatario === 'egresado') {
             $rules['egresados_seleccionados'] = 'required|array|min:1';
@@ -289,27 +337,24 @@ public function buscarDocentes()
         }
 
         // ✅ 2. VALIDACIÓN DE SEGURIDAD: Jefes para dependencias internas
-        if ($this->tipo_destinatario === 'dependencia') {
-            $nombreDependencia = DB::connection('mysql_documentario')->table('dependencias')
-                ->where('iddependencias', $this->oficina_destino)
-                ->value('nombre_dependencia') ?? 'Desconocida';
+       // ✅ ESTE ES EL QUE SÍ FUNCIONA (dentro del foreach):
+foreach ($this->dependencias_seleccionadas as $oficina_id) {
+    $jefesCount = DB::connection('mysql_documentario')->table('dependencia_user')
+        ->where('dependencia_id', $oficina_id)  // ← Usa el ID correcto de cada dependencia
+        ->where('tipo_usuario', 2)
+        ->where('estado', 1)
+        ->count();
 
-            $jefesCount = DB::connection('mysql_documentario')->table('dependencia_user')
-                ->where('dependencia_id', $this->oficina_destino)
-                ->where('tipo_usuario', 2) 
-                ->where('estado', 1)       
-                ->count();
-
-            if ($jefesCount === 0) {
-                $this->dispatch('mostrarAlertaJefe', mensaje: "No se puede enviar el documento. La dependencia '{$nombreDependencia}' NO tiene un jefe activo asignado.");
-                return; 
-            }
-
-            if ($jefesCount > 1) {
-                $this->dispatch('mostrarAlertaJefe', mensaje: "Envío bloqueado por seguridad. La dependencia '{$nombreDependencia}' tiene MÚLTIPLES jefes activos.");
-                return; 
-            }
-        }
+    if ($jefesCount !== 1) {
+        DB::connection('mysql_documentario')->rollBack();
+        $nombreDep = DB::connection('mysql_documentario')->table('dependencias')
+            ->where('iddependencias', $oficina_id)->value('nombre_dependencia');
+        session()->flash('error', "La dependencia '{$nombreDep}' no tiene exactamente 1 jefe activo. No se puede enviar.");
+        return;
+    }
+    // ... resto del código
+}
+        
 
         try {
             DB::connection('mysql_documentario')->beginTransaction();
@@ -378,17 +423,51 @@ public function buscarDocentes()
                     $cont_estados = DB::connection('mysql_documentario')->select('SELECT estado.idestado, COALESCE(COUNT(movimiento.iddocumentos), 0) as cont_estado FROM estado LEFT JOIN movimiento ON movimiento.idestado = estado.idestado AND movimiento.id_user_receptor = ? WHERE estado.idestado IN (1,2,3) GROUP BY estado.idestado;', [$id_user_egresado]);
                     event(new DocumentoRecibido($id_user_egresado, $cont_estados, 'personal'));
                 }
-            } elseif ($this->tipo_destinatario === 'dependencia') {
-                $id_user_receptor = DB::connection('mysql_documentario')->table('dependencia_user')
-                    ->where('dependencia_id', $this->oficina_destino)->where('tipo_usuario', 2)->where('estado', 1)->value('user_id');
-                DB::connection('mysql_documentario')->table('movimiento')->insert([
-                    'iddocumentos' => $ultimoIdDocumento, 'iddependencias_emior' => $this->dependencia,
-                    'iddependencias_receptor' => $this->oficina_destino, 'id_user_receptor' => $id_user_receptor,
-                    'fecha_de_envio' => now(), 'fecha_de_recepcion' => null, 'idestado' => 1
-                ]);
-                $cont_estados = DB::connection('mysql_documentario')->select('SELECT estado.idestado, COALESCE(COUNT(movimiento.iddocumentos), 0) as cont_estado FROM estado LEFT JOIN movimiento ON movimiento.idestado = estado.idestado AND movimiento.iddependencias_receptor = ? WHERE estado.idestado IN (1,2,3) GROUP BY estado.idestado', [$this->oficina_destino]);
-                event(new DocumentoRecibido($this->oficina_destino, $cont_estados, 'dependencia'));
-            }
+           } elseif ($this->tipo_destinatario === 'dependencia') {
+    foreach ($this->dependencias_seleccionadas as $oficina_id) {
+        // Validar que tenga exactamente 1 jefe activo
+        $jefesCount = DB::connection('mysql_documentario')->table('dependencia_user')
+            ->where('dependencia_id', $oficina_id)
+            ->where('tipo_usuario', 2)
+            ->where('estado', 1)
+            ->count();
+
+        if ($jefesCount !== 1) {
+            DB::connection('mysql_documentario')->rollBack();
+            $nombreDep = DB::connection('mysql_documentario')->table('dependencias')
+                ->where('iddependencias', $oficina_id)->value('nombre_dependencia');
+            session()->flash('error', "La dependencia '{$nombreDep}' no tiene exactamente 1 jefe activo. No se puede enviar.");
+            return;
+        }
+
+        $id_user_receptor = DB::connection('mysql_documentario')->table('dependencia_user')
+            ->where('dependencia_id', $oficina_id)
+            ->where('tipo_usuario', 2)
+            ->where('estado', 1)
+            ->value('user_id');
+
+        DB::connection('mysql_documentario')->table('movimiento')->insert([
+            'iddocumentos' => $ultimoIdDocumento,
+            'iddependencias_emior' => $this->dependencia,
+            'iddependencias_receptor' => $oficina_id,
+            'id_user_receptor' => $id_user_receptor,
+            'fecha_de_envio' => now(),
+            'fecha_de_recepcion' => null,
+            'idestado' => 1
+        ]);
+
+        $cont_estados = DB::connection('mysql_documentario')->select('
+            SELECT estado.idestado, COALESCE(COUNT(movimiento.iddocumentos), 0) as cont_estado
+            FROM estado
+            LEFT JOIN movimiento ON movimiento.idestado = estado.idestado
+            AND movimiento.iddependencias_receptor = ?
+            WHERE estado.idestado IN (1,2,3)
+            GROUP BY estado.idestado
+        ', [$oficina_id]);
+
+        event(new DocumentoRecibido($oficina_id, $cont_estados, 'dependencia'));
+    }
+}
             // ✅ SI ES EXTERNO, NO CREAMOS MOVIMIENTO INTERNO, YA SE FINALIZÓ ARRIBA (Estado 3).
 
             // ✅ 6. MANEJO DEL ARCHIVO PDF
@@ -522,13 +601,24 @@ public function generarWord()
             ->first();
 
         // 4. DATOS DEL DESTINATARIO (Oficina de destino seleccionada)
-        $dependenciaReceptor = DB::connection('mysql_documentario')
-            ->table('dependencias')
-            ->where('iddependencias', $this->oficina_destino)
-            ->first();
+      $primerDestinoId = !empty($this->dependencias_seleccionadas) 
+    ? $this->dependencias_seleccionadas[0] 
+    : null;
 
-        $nombreDestinatario = $dependenciaReceptor ? strtoupper($dependenciaReceptor->nombre_dependencia) : 'DESTINATARIO';
-        $cargoDestinatario = $dependenciaReceptor ? strtoupper($dependenciaReceptor->nombre_dependencia) : 'CARGO / DEPENDENCIA';
+$dependenciaReceptor = $primerDestinoId 
+    ? DB::connection('mysql_documentario')
+        ->table('dependencias')
+        ->where('iddependencias', $primerDestinoId)
+        ->first()
+    : null;
+
+$nombreDestinatario = $dependenciaReceptor ? strtoupper($dependenciaReceptor->nombre_dependencia) : 'DESTINATARIO';
+$cargoDestinatario = $dependenciaReceptor ? strtoupper($dependenciaReceptor->nombre_dependencia) : 'CARGO / DEPENDENCIA';
+
+// Si hay múltiples destinos, agregamos un indicador en el Word
+if (count($this->dependencias_seleccionadas) > 1) {
+    $nombreDestinatario .= ' (Y ' . (count($this->dependencias_seleccionadas) - 1) . ' MÁS)';
+}
 
         // 5. DATOS DEL TIPO DE DOCUMENTO Y CORRELATIVO
         $tipoDoc = DB::connection('mysql_documentario')

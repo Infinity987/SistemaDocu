@@ -17,3 +17,4 @@ use App\Http\Controllers\egresado\egresadoController;
 |
 */
 Route::get('/index', [egresadoController::class, 'index'])->name('index');
+Route::get('/bachiller', [egresadoController::class, 'bachiller'])->name('bachiller.index');
