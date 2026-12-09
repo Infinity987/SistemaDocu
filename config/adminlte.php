@@ -724,6 +724,12 @@ return [
             'active' => ['reporDepen*'],
             'can' => 'rol-documentario'
         ],
+        [
+            'text' => 'Investigación',
+            'route' => 'documentario.resoluciones.index',
+            'icon' => 'fas fa-microscope',
+            'can' => 'rol-investigacion',
+        ],
         // FIN TRAMITE DOCUMENTARIO
 
         ['header' => 'ALUMNO', 'can' => 'alumno.index',],
@@ -744,7 +750,7 @@ return [
             'active' => ['admin/recibidos*'],
             'can' => 'egresado.index'
         ],
-                [
+        [
             'text' => 'Observaciones',
             'route' => 'documentario.observaciones.index',
             'icon' => 'fas fa-eye',

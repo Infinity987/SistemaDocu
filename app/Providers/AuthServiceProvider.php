@@ -56,6 +56,10 @@ class AuthServiceProvider extends ServiceProvider
             // y por lo tanto, TIENE acceso a documentario.
             return !in_array($rolActivo, $rolesBasicos);
         });
+
+        Gate::define('rol-investigacion', function ($user) {
+            return session('active_role_name') === 'J. Unidad de Investigación';
+        });
     }
 }
 
