@@ -75,7 +75,7 @@
                                                                 name="tipo_documento">
                                                                 <option value="0">Seleccione tipo documento ...
                                                                 </option>
-                                                                @if ($rol->nombre_dependencia == 'Mesa de Partes')
+                                                                @if (session('dependencia_id') == 24 || session('dependencia_id') == 5 || session('dependencia_id') == 4 || session('dependencia_id') == 2)
                                                                     <option value="1">Fut</option>
                                                                 @endif
                                                                 <option value="2">Oficios</option>
@@ -325,7 +325,7 @@
 
                 <!-- tipos de documentos -->
                 <div class="row justify-content-center pb-2">
-                    @if ($id_depen == 24)
+                    @if (session('dependencia_id') == 24 || session('dependencia_id') == 5 || session('dependencia_id') == 4 || session('dependencia_id') == 2)
                         <div class="col-lg-2 col-sm-6 pb-1 pt-1">
                             <button data-tipo="1" type="button" class="btn btn-block bg-gradient-info btn-sm tipo-btn"><i
                                     class="far fa-file-alt"></i>
@@ -842,7 +842,7 @@
             //     $('.tipo-btn[data-tipo="2"]').click();
             // }
 
-            if (dependenciaId == 24) {
+            if ({{ session('dependencia_id') }} == 24 || {{ session('dependencia_id') }} == 5 || {{ session('dependencia_id') }} == 4 || {{ session('dependencia_id') }} == 2) {
                 $('.tipo-btn[data-tipo="1"]').removeClass('bg-gradient-info').addClass(
                     'bg-gradient-primary active');
                 cargarTabla(1);

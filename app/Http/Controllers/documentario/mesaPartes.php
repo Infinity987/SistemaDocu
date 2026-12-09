@@ -39,7 +39,14 @@ class mesaPartes extends Controller
                             AND movimiento.iddependencias_receptor = ?
                             WHERE estado.idestado IN (1,2,3)
                             GROUP BY estado.idestado;', [$id_depen]);
+
             $dependencias = DB::connection('mysql_documentario')->table('dependencias')->whereNotIn('iddependencias', [1, 6])->get();
+
+            // if (session('dependencia_id') == 5) {
+            //     $dependencias = DB::connection('mysql_documentario')->table('dependencias')->get();
+            //     // dd($dependencias);
+            // } else {
+            // }
             $detalle_tramite = DB::connection('mysql_documentario')->table('detalle_tramite')->get();
             return view('mesaPartes.index', compact('dependencias', 'detalle_tramite', 'id_depen', 'rol', 'id_usuTrabajador', 'cont_est'));
         } catch (\Throwable $th) {
