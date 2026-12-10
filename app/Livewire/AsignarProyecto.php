@@ -31,6 +31,7 @@ class AsignarProyecto extends Component
     public $docenteEncontrado = null;      // Datos del docente seleccionado
     public $searchDocenteError = '';
     public $id_rol_proyecto = '';          // 1 = Asesor, 2 = Jurado
+    public $id_linea_investigacion = '';
 
 
     // Formulario de creación de proyectos
@@ -49,6 +50,7 @@ class AsignarProyecto extends Component
             'titulo_investigacion', 
             'tipo_tramite',
             'id_carrera',
+            'id_linea_investigacion', 
             'searchDni',
             'alumnoEncontrado',
             'searchError',
@@ -79,6 +81,7 @@ class AsignarProyecto extends Component
                 'titulo_investigacion' => trim($this->titulo_investigacion),
                 'tipo_tramite' => (int)$this->tipo_tramite,
                 'id_carrera' => (int)$this->id_carrera, 
+                'id_linea_investigacion' => (int)$this->id_linea_investigacion,
                 'estado' => 1 
             ]);
 
@@ -312,12 +315,14 @@ class AsignarProyecto extends Component
     {
         $this->proyectoIdSeleccionado = $id_proyecto;
         
-        $this->proyectoSeleccionado = DB::connection('mysql_documentario')
+          $this->proyectoSeleccionado = DB::connection('mysql_documentario')
             ->table('proyecto_investigacion as pi')
             ->leftJoin('tipo_tramite as tt', 'pi.tipo_tramite', '=', 'tt.id_tipo_tramite')
-            ->select('pi.*', 'tt.nombre_tramite as nombre_tramite_texto')
+            ->leftJoin('lineas_investigacion as li', 'pi.id_linea_investigacion', '=', 'li.id')
+            ->select('pi.*', 'tt.nombre_tramite as nombre_tramite_texto', 'li.nombre as nombre_linea_investigacion')
             ->where('pi.id_proyecto', $id_proyecto)
             ->first();
+
 
         $this->vistaActual = 'gestionar';
         $this->reset([
@@ -333,27 +338,36 @@ class AsignarProyecto extends Component
         $this->proyectoSeleccionado = null;
     }
 
-    public function render()
+        public function render()
     {
         $proyectos = [];
         $alumnosProyectoActual = [];
-        $autoridadesProyectoActual = []; // Para almacenar las autoridades asignadas
+        $autoridadesProyectoActual = []; 
         
         $carrerasDisponibles = DB::connection('mysql')->table('carreras')
             ->select('idcarreras', 'nombre_de_carrera')
             ->orderBy('nombre_de_carrera', 'asc')
             ->get();
 
+        $lineasInvestigacion = DB::connection('mysql_documentario')
+            ->table('lineas_investigacion')
+            ->where('activo', 1)
+            ->orderBy('nombre', 'asc')
+            ->get();
+
         if ($this->vistaActual === 'bandeja') {
             $query = DB::connection('mysql_documentario')->table('proyecto_investigacion as pi')
                 ->leftJoin('tipo_tramite as tt', 'pi.tipo_tramite', '=', 'tt.id_tipo_tramite')
+                // ✅ AQUÍ ESTABA EL ERROR: Faltaba unir la tabla de líneas de investigación
+                ->leftJoin('lineas_investigacion as li', 'pi.id_linea_investigacion', '=', 'li.id') 
                 ->select(
                     'pi.id_proyecto', 
                     'pi.titulo_investigacion', 
                     'pi.tipo_tramite', 
                     'tt.nombre_tramite as nombre_tramite_texto', 
                     'pi.id_carrera', 
-                    'pi.estado'
+                    'pi.estado',
+                    'li.nombre as nombre_linea_investigacion' // Ahora sí funcionará
                 );
 
             if (!empty(trim($this->searchBandeja))) {
@@ -396,7 +410,7 @@ class AsignarProyecto extends Component
                 };
             }
         } else {
-            // Cargar alumnos asignados al proyecto actual
+            // ... (El resto de tu código de 'gestionar' se mantiene igual) ...
             $alumnosProyectoActual = DB::connection('mysql_documentario')->table('alumno_proyecto as ap')
                 ->where('ap.id_proyecto', $this->proyectoIdSeleccionado)
                 ->get();
@@ -409,15 +423,13 @@ class AsignarProyecto extends Component
                 $ap->nombre_completo = $datosPostulante ? $datosPostulante->nombre_completo : 'Datos de alumno no localizados';
             }
 
-            // 🚀 CARGAR AUTORIDADES (Asesores y Jurados) del proyecto actual
             $autoridadesProyectoActual = DB::connection('mysql_documentario')->table('autoridades_proyecto as aut')
                 ->where('aut.id_proyecto', $this->proyectoIdSeleccionado)
-                ->orderBy('aut.estado_asignado', 'desc') // Los activos primero
-                ->orderBy('aut.id_rol_proyecto', 'asc')  // Asesores primero, luego Jurados
+                ->orderBy('aut.estado_asignado', 'desc')
+                ->orderBy('aut.id_rol_proyecto', 'asc')
                 ->get();
 
             foreach ($autoridadesProyectoActual as $aut) {
-                // Obtenemos los datos del docente cruzando con mysql_segunda userprofile
                 $perfil = DB::connection('mysql_segunda')->table('userprofile')
                     ->select('nombre', 'num_celualr', 'correo')
                     ->where('id_users', $aut->id_docente)
@@ -433,7 +445,8 @@ class AsignarProyecto extends Component
             'proyectos' => $proyectos,
             'alumnosProyectoActual' => $alumnosProyectoActual,
             'autoridadesProyectoActual' => $autoridadesProyectoActual,
-            'carrerasDisponibles' => $carrerasDisponibles
+            'carrerasDisponibles' => $carrerasDisponibles,
+            'lineasInvestigacion' => $lineasInvestigacion
         ]);
     }
 }

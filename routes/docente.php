@@ -10,6 +10,7 @@ use App\Http\Controllers\docente\asistencias;
 use App\Http\Controllers\docente\datosController;
 use App\Http\Controllers\docente\crearDocu;
 use App\Http\Controllers\docente\bandejaDocu;
+use App\Http\Controllers\docente\GradosTitulosController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,6 +53,8 @@ route::get('/Bandeja-docente/bandeja-docente', [bandejaDocu::class, 'index'])->n
 route::get('/Bandeja-docente/{idtipo_estado}/{emisor}', [bandejaDocu::class, 'bandejaList'])->name('bandejaList');
 route::get('/recepcionar-docus-docente/{idtipo_estado}/{iddocument}/{movimient}/{iddependencias_emior}', [bandejaDocu::class, 'bandejaRecepcionar'])->name('bandejaRecepcionar');
 route::get('/recepcionar-docus-docente/responder/{iddocument}', [bandejaDocu::class, 'responderDocumentoDoce'])->middleware('auth')->name('responderDocumento-docente');
+//grados y titulos
+Route::get('/grados-titulos', [GradosTitulosController::class, 'index'])->name('gradostitulos.index');
 
 
 
