@@ -725,7 +725,7 @@ return [
             'can' => 'rol-documentario'
         ],
         [
-           'text' => 'TRAMITES BACHILLER/TITULO',
+            'text' => 'TRAMITES BACHILLER/TITULO',
             'route' => 'documentario.bachillertitulo.index',
             'icon' => 'fas fa-microscope',
             'can' => 'rol-investigacion',
@@ -769,11 +769,11 @@ return [
             'can' => 'egresado.index'
         ],
 
-         ['header' => 'Bachiller/Titulacion', 'can' => 'egresado.index',],
-         [
+        ['header' => 'Bachiller/Titulacion', 'can' => 'egresado.index',],
+        [
             'text' => 'Bachiller',
             'route' => 'egresado.bachiller.index',
-            'icon' => 'fas fa-eye',            
+            'icon' => 'fas fa-eye',
             'active' => ['egresado/bachiller*'],
             'can' => 'egresado.index'
         ],
