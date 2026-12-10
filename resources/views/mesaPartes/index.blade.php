@@ -37,7 +37,8 @@
                 <div class="row">
                     <div class="col-12 mb-1">
                         <!-- Button trigger modal -->
-                        <button type="button" class="btn btn-success shadow-lg" data-toggle="modal" data-target="#exampleModalCenter">
+                        <button type="button" class="btn btn-success shadow-lg" data-toggle="modal"
+                            data-target="#exampleModalCenter">
                             <i class="fas fa-sign-in-alt"></i> Crear nuevo registro
                         </button>
 
@@ -83,11 +84,13 @@
                                                                 @endif
                                                                 <option value="2">Oficios</option>
                                                                 <option value="3">Informe</option>
-                                                                <option value="4">Requerimiento</option>
-                                                                <option value="5">Memorándum</option>
-                                                                <option value="6">Memorándum Multi.</option>
-                                                                <option value="7">Resoluciones</option>
-                                                                <option value="8">V.B</option>
+                                                                @if (session('dependencia_id') != 4 && session('dependencia_id') != 5)
+                                                                    <option value="4">Requerimiento</option>
+                                                                    <option value="5">Memorándum</option>
+                                                                    <option value="6">Memorándum Multi.</option>
+                                                                    <option value="7">Resoluciones</option>
+                                                                    <option value="8">V.B</option>
+                                                                @endif
                                                             </select>
                                                             <span id="tipo_documento_error" class="text-danger"></span>
                                                         </div>
@@ -128,6 +131,55 @@
                                                         </div>
                                                     </div>
                                                 </div>
+
+                                                @if (session('dependencia_id') == 5 || session('dependencia_id') == 4)
+                                                    <div class="row">
+                                                        <div class="col-sm-12">
+                                                            {{-- A) SELECT PARA ELEGIR EL REQUISITO --}}
+                                                            <div class="form-group">
+                                                                <label for="select_requisito">
+                                                                    <i class="fas fa-list-check text-primary"></i>
+                                                                        Que trámite desea solicitar?: <span
+                                                                        class="text-danger">*</span>
+                                                                </label>
+                                                                <select id="select_requisito" class="form-control shadow"
+                                                                    name="requisito_id">
+                                                                    <option value="">-- Seleccione un requisito --
+                                                                    </option>
+                                                                    @foreach ($requisitos_tramite as $requisito)
+                                                                        <option value="{{ $requisito->id }}"
+                                                                            data-oficina="{{ $requisito->oficina_emisora_id }}"
+                                                                            data-oficina-nom="{{ $requisito->oficina_emisora_nombre }}"
+                                                                            data-tipo-archivo="{{ $requisito->tipo_archivo }}">
+                                                                            [{{ $requisito->codigo_requisito }}]
+                                                                            {{ $requisito->nombre_requisito }}
+                                                                            @if ($requisito->oficina_emisora_nombre)
+                                                                                {{-- — Emite:
+                                                                                {{ $requisito->oficina_emisora_nombre }} --}}
+                                                                            @endif
+                                                                        </option>
+                                                                    @endforeach
+                                                                </select>
+                                                                <span id="requisito_error" class="text-danger"></span>
+                                                                <small class="text-muted">
+                                                                    Al seleccionar, se mostrarán los pasos a seguir y se
+                                                                    prellenará la dependencia destino.
+                                                                </small>
+                                                            </div>
+
+                                                            {{-- B) PANEL DINÁMICO DE PASOS (se llena con JS) --}}
+                                                            <div id="panel_pasos_requisito"
+                                                                class="mb-3 p-3 border rounded bg-light"
+                                                                style="display:none;">
+                                                                <h6 id="titulo_requisito_sel" class="mb-2"></h6>
+                                                                <div id="lista_pasos_requisito"></div>
+                                                                <input type="hidden" id="oficina_emisora_hidden"
+                                                                    name="oficina_emisora_id" value="">
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                @endif
 
                                                 <div class="row mt-3 mb-3"
                                                     style="background-image: linear-gradient(to right, rgb(236, 217, 185), rgba(255, 255, 255, 0.1));">
@@ -184,7 +236,7 @@
                                                         </div>
                                                     </div>
 
-                                                    @if (session('active_role_name') == 'Dirección')
+                                                    @if (session('dependencia_id') == 7)
                                                         <div class="col-sm-3 text-center">
                                                             <div class="form-group">
                                                                 <label><i class="fas fa-share-all text-muted"></i> ¿A
@@ -216,20 +268,24 @@
 
                                                     <div class="col-sm-12">
                                                         <div class="form-group">
-                                                            <label for="para_su">
-                                                                <i class="fas fa-directions" style="color: #6f42c1;"></i>
-                                                                Para su: <span class="text-danger">*</span>
-                                                            </label>
-                                                            <select id="para_su" class="form-control shadow"
-                                                                name="para_su">
-                                                                <option value="0">Seleccione ...</option>
-                                                                @foreach ($detalle_tramite as $detra)
-                                                                    <option value="{{ $detra->iddetalle_tramite }}">
-                                                                        {{ $detra->nombre_detalle_tramite }}
-                                                                    </option>
-                                                                @endforeach
-                                                            </select>
-                                                            <span id="para_su_error" class="text-danger"></span>
+                                                            @if (session('dependencia_id') == 4 || session('dependencia_id') == 5)
+                                                                <input type="hidden" name="para_su" value="1">
+                                                            @else
+                                                                <label for="para_su">
+                                                                    <i class="fas fa-directions" style="color: #6f42c1;"></i>
+                                                                    Para su: <span class="text-danger">*</span>
+                                                                </label>
+                                                                <select id="para_su" class="form-control shadow"
+                                                                    name="para_su">
+                                                                    <option value="0">Seleccione ...</option>
+                                                                    @foreach ($detalle_tramite as $detra)
+                                                                        <option value="{{ $detra->iddetalle_tramite }}">
+                                                                            {{ $detra->nombre_detalle_tramite }}
+                                                                        </option>
+                                                                    @endforeach
+                                                                </select>
+                                                                <span id="para_su_error" class="text-danger"></span>
+                                                            @endif
                                                         </div>
                                                     </div>
 
@@ -1246,13 +1302,17 @@
             }
 
             $('#input_docente_shadow').remove();
-            $('#input_egresado_shadow').remove(); // 🐛 corregido (antes: egresados_shadow)
-            $('#input_alumno_shadow').remove(); // 👈 nuevo
+            $('#input_egresado_shadow').remove();
+            $('#input_alumno_shadow').remove();
             $('#btn-reset').remove();
             $('#btn-reset-egresados').remove();
-            $('#btn-reset-alumnos').remove(); // 👈 nuevo
+            $('#btn-reset-alumnos').remove();
 
             $('#dependencia_enviar').prop('disabled', false);
+
+            $('#select_requisito').val('').trigger('change');
+            $('#panel_pasos_requisito').hide();
+            $('#asunto').val('');
         }
 
         // ==========================================
@@ -1330,6 +1390,76 @@
             $('#alumnos_select').val(null).trigger('change');
             $('#input_alumno_shadow').remove();
             $(this).remove();
+        });
+
+        const requisitosData = @json($requisitosJs ?? []);
+
+        $('#select_requisito').on('change', function() {
+            const reqId = $(this).val();
+            const panel = $('#panel_pasos_requisito');
+
+            // 🔹 PASO 0: LIMPIAR SIEMPRE el panel antes de hacer cualquier cosa
+            $('#titulo_requisito_sel').empty();
+            $('#lista_pasos_requisito').empty();
+            $('#oficina_emisora_hidden').val('');
+
+            if (!reqId) {
+                panel.fadeOut(200); // Ocultar suavemente si no hay selección
+                return;
+            }
+
+            const req = requisitosData.find(r => r.id == reqId);
+            if (!req) {
+                console.warn('Requisito no encontrado en requisitosData:', reqId);
+                return;
+            }
+
+            // 🔹 PASO 1: Renderizar título
+            $('#titulo_requisito_sel').html(
+                `<span class="badge badge-primary mr-2">${req.codigo}</span> ${req.nombre}`
+            );
+
+            // 🔹 PASO 2: Renderizar los pasos
+            let html = '';
+            if (req.descripcion) {
+                html += `<small class="text-muted font-weight-bold d-block mb-1">
+                    <i class="fas fa-list-ol"></i> Pasos para obtener este requisito:
+                 </small><ul class="list-unstyled mb-0">`;
+                req.descripcion.split(/\r\n|\r|\n/).forEach(parte => {
+                    if (parte.trim() !== '') {
+                        html += `<li class="text-dark small mb-1">
+                            <i class="fas fa-check-circle text-success mr-1"></i> ${parte.trim()}
+                         </li>`;
+                    }
+                });
+                html += '</ul>';
+            }
+            $('#lista_pasos_requisito').html(html);
+
+            // 🔹 PASO 3: Mostrar el panel (usar fadeOut + fadeIn para forzar el refresh visual)
+            panel.stop(true, true).fadeOut(100, function() {
+                panel.fadeIn(300);
+            });
+
+            // 🔹 PASO 4: Pre-llenar el ASUNTO (solo si está vacío o si es el primer cambio)
+            const asuntoActual = $('#asunto').val().trim();
+            if (!asuntoActual || asuntoActual.startsWith('SOLICITO:')) {
+                $('#asunto').val(`SOLICITO: ${req.nombre.toUpperCase()}`);
+            }
+
+            // 🔹 PASO 5: Guardar la oficina emisora
+            $('#oficina_emisora_hidden').val(req.oficina_id || '');
+
+            // 🔹 PASO 6: Ajustar el accept del PDF
+            if (req.tipo_archivo === 'imagen') {
+                $('#archivo_pdf').attr('accept', 'image/*');
+            } else {
+                $('#archivo_pdf').attr('accept', 'application/pdf');
+            }
+
+            // 🔹 DEBUG: Descomenta esto si sigue fallando, para ver qué está llegando
+            // console.log('Requisito seleccionado:', req);
+            // console.log('Oficina emisora ID:', req.oficina_id);
         });
     </script>
 

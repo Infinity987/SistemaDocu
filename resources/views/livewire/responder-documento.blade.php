@@ -66,14 +66,14 @@
                         @if($tipo_destinatario === 'dependencia')
     <div class="mb-3">
         <label class="form-label fw-semibold">Buscar y seleccionar Oficinas de Destino <span class="text-danger">*</span></label>
-        <input type="text" wire:model.live.debounce.300ms="busquedaDependencia" 
-               class="form-control form-control-lg" 
+        <input type="text" wire:model.live.debounce.300ms="busquedaDependencia"
+               class="form-control form-control-lg"
                placeholder="Escriba el nombre de la oficina...">
-        
+
         @if(count($resultadosDependencias) > 0)
             <div class="list-group mt-2 shadow-sm" style="max-height: 200px; overflow-y: auto; z-index: 1000;">
                 @foreach($resultadosDependencias as $oficina)
-                    <button type="button" wire:click="agregarDependencia({{ $oficina->id }})" 
+                    <button type="button" wire:click="agregarDependencia({{ $oficina->id }})"
                             class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                         <span><i class="fas fa-building me-2 text-muted"></i> {{ $oficina->nombre }}</span>
                         <i class="fas fa-plus-circle text-primary"></i>
@@ -90,15 +90,15 @@
                 @foreach($dependenciasSeleccionadasInfo as $id => $nombre)
                     <span class="badge bg-primary me-1 mb-1 p-2 fw-normal">
                         <i class="fas fa-building me-1"></i> {{ $nombre }}
-                        <button type="button" wire:click="removerDependencia({{ $id }})" 
+                        <button type="button" wire:click="removerDependencia({{ $id }})"
                                 class="btn-close btn-close-white ms-2" style="font-size: 0.6rem;"></button>
                     </span>
                 @endforeach
             </div>
         @endif
 
-        @error('dependencias_seleccionadas') 
-            <small class="text-danger mt-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</small> 
+        @error('dependencias_seleccionadas')
+            <small class="text-danger mt-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</small>
         @enderror
     </div>
 @endif
@@ -212,7 +212,7 @@
                         <div class="mb-4" x-data="{ open: false, search: '' }">
                             <label class="form-label fw-semibold">Tipo de Documento <span class="text-danger">*</span></label>
                             <div class="position-relative">
-                                <input type="text" class="form-control" 
+                                <input type="text" class="form-control"
                                     :placeholder="search || '{{ $idTipoDocumento ? collect($tiposDocumento)->firstWhere("idtipo_documento", $idTipoDocumento)->nombre_documento : "Buscar tipo..." }}'"
                                     @click="open = !open" @click.outside="open = false" x-model="search" @input="open = true" readonly style="cursor: pointer;">
                                 <i class="fas fa-chevron-down position-absolute" style="right: 12px; top: 12px; color: #adb5bd;"></i>
@@ -266,15 +266,15 @@
     <label class="form-label fw-semibold text-dark">
         <i class="fas fa-heading text-primary me-1"></i> Asunto <span class="text-danger">*</span>
     </label>
-    
+
     <div class="input-group">
         <!-- Si es V.B, se vuelve readonly y de color gris claro (bg-light) -->
-        <input type="text" 
-               wire:model="asunto" 
-               class="form-control form-control-lg {{ $this->esVistoBueno() ? 'bg-light' : '' }}" 
+        <input type="text"
+               wire:model="asunto"
+               class="form-control form-control-lg {{ $this->esVistoBueno() ? 'bg-light' : '' }}"
                placeholder="Resumen breve del documento..."
                {{ $this->esVistoBueno() ? 'readonly' : '' }}>
-        
+
         <!-- Icono de candado que solo aparece si es V.B -->
         @if($this->esVistoBueno())
             <span class="input-group-text bg-light border-start-0" title="Asunto heredado automáticamente del documento original">
@@ -283,8 +283,8 @@
         @endif
     </div>
 
-    @error('asunto') 
-        <small class="text-danger mt-1 d-block"><i class="fas fa-exclamation-circle me-1"></i>{{ $message }}</small> 
+    @error('asunto')
+        <small class="text-danger mt-1 d-block"><i class="fas fa-exclamation-circle me-1"></i>{{ $message }}</small>
     @enderror
 
     <!-- Mensaje de ayuda que solo aparece si es V.B -->
@@ -360,7 +360,7 @@
                                 <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
                                 <p class="mb-1 fw-semibold">Haga clic o arrastre el archivo PDF aquí</p>
                                 <small class="text-muted">Tamaño máximo: 2MB</small>
-                                
+
                                 <div wire:loading wire:target="archivo_virtual" class="text-primary mt-2">
                                     <i class="fas fa-spinner fa-spin"></i> Procesando archivo...
                                 </div>

@@ -42,13 +42,35 @@ class mesaPartes extends Controller
 
             $dependencias = DB::connection('mysql_documentario')->table('dependencias')->whereNotIn('iddependencias', [1, 6])->get();
 
-            // if (session('dependencia_id') == 5) {
-            //     $dependencias = DB::connection('mysql_documentario')->table('dependencias')->get();
-            //     // dd($dependencias);
-            // } else {
-            // }
-            $detalle_tramite = DB::connection('mysql_documentario')->table('detalle_tramite')->get();
-            return view('mesaPartes.index', compact('dependencias', 'detalle_tramite', 'id_depen', 'rol', 'id_usuTrabajador', 'cont_est'));
+            if (session('dependencia_id') == 5 || session('dependencia_id') == 4) {
+                $detalle_tramite = DB::connection('mysql_documentario')->table('detalle_tramite')->whereNotIn('iddetalle_tramite', [4, 5, 7, 8, 9, 10, 11, 12, 13, 14])->get();
+            } else {
+                $detalle_tramite = DB::connection('mysql_documentario')->table('detalle_tramite')->get();
+            }
+            /// rol egresado en caso quiera hacer bavhiller o titulo
+            $requisitos_tramite = DB::connection('mysql_documentario')
+                ->table('requisitos_tramite as r')
+                ->leftJoin('dependencias as d', 'd.iddependencias', '=', 'r.oficina_emisora_id')
+                ->where('r.tramite_id', 1)
+                ->where('r.es_obligatorio', 1)
+                ->orderBy('r.orden')
+                ->select('r.*', 'd.nombre_dependencia as oficina_emisora_nombre')
+                ->get();
+
+            // JSON compacto para la lógica JS (sin pasar toda la colección)
+            $requisitosJs = $requisitos_tramite->map(fn($r) => [
+                'id'          => $r->id,
+                'codigo'      => $r->codigo_requisito,
+                'nombre'      => $r->nombre_requisito,
+                'descripcion' => $r->descripcion,
+                'tipo_archivo' => $r->tipo_archivo,
+                'oficina_id'  => $r->oficina_emisora_id,
+                'oficina_nom' => $r->oficina_emisora_nombre,
+            ])->values();
+
+            // dd($requisitosJs);
+
+            return view('mesaPartes.index', compact('dependencias', 'detalle_tramite', 'id_depen', 'rol', 'id_usuTrabajador', 'cont_est', 'requisitos_tramite', 'requisitosJs'));
         } catch (\Throwable $th) {
             return view('mesaPartes.index', compact('dependencias'));
         }
@@ -666,6 +688,8 @@ class mesaPartes extends Controller
         $emisor_id = $request->emisor;
         $fecha_actual = $request->fecha_actual;
 
+        $para_su = in_array(session('dependencia_id'), [4, 5]) ? 1 : $request->input('para_su');
+
         try {
             DB::connection('mysql_documentario')->beginTransaction();
             $iddocumento = DB::connection('mysql_documentario')->table('documentos')->insertGetId([
@@ -676,7 +700,7 @@ class mesaPartes extends Controller
                 'idtipo_documento'         => $request->tipo_documento,
                 'emisor'                   => $emisor_id,
                 'id_user'                  => $usuario_id_sistema,
-                'iddetalle_tramite'        => $request->para_su,
+                'iddetalle_tramite'        => $para_su,
                 'idusuario'                => ($emisor_id == 24 && $request->tipo_remitente == 'natural') ? $request->usuario : null,
                 'recomendacion'            => $request->Recomendaciones,
                 'id_entidad_externa'       => ($emisor_id == 24 && $request->tipo_remitente == 'juridica') ? $request->id_entidad_externa : null,
@@ -842,6 +866,26 @@ class mesaPartes extends Controller
                 }
             }
 
+            if (session('dependencia_id') == 4 || session('dependencia_id') == 5) {
+                $requisito = DB::connection('mysql_documentario')
+                    ->table('requisitos_tramite')
+                    ->where('id', $request->requisito_id)
+                    ->first();
+
+                if ($requisito) {
+                    DB::connection('mysql_documentario')
+                        ->table('solicitudes_tramite')
+                        ->insert([
+                            'tramite_id'         => $requisito->tramite_id, // 1 = Bachiller, 2 = Título
+                            'requisito_id'       => $requisito->id,
+                            'id_user'            => Auth::user()->id,
+                            'iddocumentos'       => $iddocumento,
+                            'oficina_emisora_id' => $requisito->oficina_emisora_id, // Ej: 9 = Admin, 10 = Secretaría
+                            'estado'             => 'pendiente',
+                            'fecha_solicitud'    => now(),
+                        ]);
+                }
+            }
             ////////////////////////////// fin en caso envia a docentes
 
             if ($request->hasFile('archivo_pdf')) {

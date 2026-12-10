@@ -32,23 +32,23 @@ class ResponderDocumento extends Component
 
     public $tiposDocumento;
     public $correlativoPreview;
-    public $idTipoDocumento; 
+    public $idTipoDocumento;
 public $referenciaTexto = null;
 public $agregarReferencia = false;
-  
+
 
 
     public $tipo_destinatario = 'dependencia'; // dependencia, docente, egresado
        public $entidad_externa_nombre = '';
     public $entidad_externa_correo = '';
     public $entidad_externa_celular = '';
-    
+
     // Para docentes
     public $busquedaDocente = '';
     public $resultadosDocentes = [];
     public $docentes_seleccionados = [];
     public $docentesSeleccionadosInfo = [];
-    
+
     // Para egresados
     public $busquedaEgresado = '';
     public $resultadosEgresados = [];
@@ -72,37 +72,37 @@ public $dependenciasSeleccionadasInfo = [];
     {
         if ($property === 'idTipoDocumento') {
             $this->calcularCorrelativo($value);
-            
+
             // ✅ NUEVO: Si es Visto Bueno, heredamos el asunto del documento original
             if ($this->esVistoBueno()) {
                 $asuntoOriginal = DB::connection('mysql_documentario')
                     ->table('documentos')
                     ->where('iddocumentos', $this->iddocument)
                     ->value('asunto');
-                
+
                 if ($asuntoOriginal) {
                     // Opcional: Agregamos un prefijo para que quede clarísimo que es un V.B
                     $this->asunto = "VISTO BUENO: " . $asuntoOriginal;
                 }
-            } 
+            }
         }
 
          if ($property === 'busquedaDependencia' && strlen($value) >= 2) {
         $this->buscarDependencias();
     }
-        
+
         // 👇 Búsqueda en tiempo real para docentes
         if ($property === 'busquedaDocente' && strlen($value) >= 2) {
             $this->buscarDocentes();
         }
-        
+
         // 👇 Búsqueda en tiempo real para egresados
         if ($property === 'busquedaEgresado' && strlen($value) >= 2) {
             $this->buscarEgresados();
         }
     }
 
-    
+
 
 public function calcularCorrelativo($value = null)
 {
@@ -139,7 +139,7 @@ public function buscarDocentes()
                   ->orWhere('users.dni', 'like', "%{$this->busquedaDocente}%"); // <-- ¡Aquí está la clave para el DNI!
         })
         ->select(
-            'gamnielb_sia.userprofile.id_users as id', 
+            'gamnielb_sia.userprofile.id_users as id',
             'gamnielb_sia.userprofile.nombre as nombre',
             'users.dni' // Lo agregamos por si quieres mostrarlo en el futuro
         )
@@ -152,18 +152,18 @@ public function buscarDocentes()
     {
         if (!in_array($id, $this->docentes_seleccionados)) {
             $this->docentes_seleccionados[] = $id;
-            
+
             $docente = DB::table('users')
                 ->join('gamnielb_sia.userprofile', 'users.id', '=', 'gamnielb_sia.userprofile.id_users')
                 ->where('gamnielb_sia.userprofile.id_users', $id)
                 ->select('gamnielb_sia.userprofile.id_users as id', 'gamnielb_sia.userprofile.nombre as nombre')
                 ->first();
-            
+
             if ($docente) {
                 $this->docentesSeleccionadosInfo[$id] = $docente->nombre;
             }
         }
-        
+
         $this->busquedaDocente = '';
         $this->resultadosDocentes = [];
     }
@@ -218,18 +218,18 @@ public function agregarDependencia($id)
 {
     if (!in_array($id, $this->dependencias_seleccionadas)) {
         $this->dependencias_seleccionadas[] = $id;
-        
+
         $dependencia = DB::connection('mysql_documentario')
             ->table('dependencias')
             ->where('iddependencias', $id)
             ->select('iddependencias as id', 'nombre_dependencia as nombre')
             ->first();
-        
+
         if ($dependencia) {
             $this->dependenciasSeleccionadasInfo[$id] = $dependencia->nombre;
         }
     }
-    
+
     $this->busquedaDependencia = '';
     $this->resultadosDependencias = [];
 }
@@ -244,7 +244,7 @@ public function removerDependencia($id)
     {
         if (!in_array($id, $this->egresados_seleccionados)) {
             $this->egresados_seleccionados[] = $id;
-            
+
             $egresado = DB::table('users')
                 ->join('postulante', 'users.dni', '=', 'postulante.idpostulante')
                 ->where('users.id', $id)
@@ -253,12 +253,12 @@ public function removerDependencia($id)
                     DB::raw("CONCAT(users.dni, ' - ', postulante.apellidos_pater_postulante, ' ', postulante.apellidos_mater_postulante, ' ', postulante.nombres_postulante) as nombre")
                 )
                 ->first();
-            
+
             if ($egresado) {
                 $this->egresadosSeleccionadosInfo[$id] = $egresado->nombre;
             }
         }
-        
+
         $this->busquedaEgresado = '';
         $this->resultadosEgresados = [];
     }
@@ -271,7 +271,7 @@ public function removerDependencia($id)
         public function mount($documento, $dependencias, $detalledocumento, $id_depen)
     {
         $this->iddocument = $documento->iddocumentos;
-        $this->dependencia = $id_depen; 
+        $this->dependencia = $id_depen;
         $this->dependencias = $dependencias;
         $this->detalledocumento = $detalledocumento;
         $this->id_depen = $id_depen;
@@ -285,14 +285,14 @@ public function removerDependencia($id)
         if ($documentoMatriz) {
             $this->entidad_externa_correo = $documentoMatriz->correo ?? '';
             $this->entidad_externa_celular = $documentoMatriz->celular ?? '';
-            
+
             $this->entidad_externa_nombre = 'Entidad Externa';
             if (!empty($documentoMatriz->id_entidad_externa)) {
                 $nombreEntidad = DB::connection('mysql_documentario')
                     ->table('entidades_externas')
                     ->where('id', $documentoMatriz->id_entidad_externa)
-                    ->value('razon_social_nombre'); 
-                
+                    ->value('razon_social_nombre');
+
                 if ($nombreEntidad) {
                     $this->entidad_externa_nombre = $nombreEntidad;
                 }
@@ -354,7 +354,7 @@ foreach ($this->dependencias_seleccionadas as $oficina_id) {
     }
     // ... resto del código
 }
-        
+
 
         try {
             DB::connection('mysql_documentario')->beginTransaction();
@@ -367,8 +367,8 @@ foreach ($this->dependencias_seleccionadas as $oficina_id) {
                 ->orderBy('idDocumentos', 'desc')
                 ->value('numero_de_exp');
 
-            $nuevoExpediente = $ultimoExpediente 
-                ? str_pad((int)$ultimoExpediente + 1, 3, '0', STR_PAD_LEFT) 
+            $nuevoExpediente = $ultimoExpediente
+                ? str_pad((int)$ultimoExpediente + 1, 3, '0', STR_PAD_LEFT)
                 : '001';
 
             // ✅ 3. INSERTAR NUEVO DOCUMENTO (Incluyendo correo y celular para historial)
@@ -476,9 +476,9 @@ foreach ($this->dependencias_seleccionadas as $oficina_id) {
                 $nombreOriginal = $this->archivo_virtual->getClientOriginalName();
                 $nombreLimpio = preg_replace('/[^A-Za-z0-9\.\_\-]/', '_', $nombreOriginal);
                 $nombreArchivo = time() . '_' . $nombreLimpio;
-                
+
                 $directorio = public_path('documentos' . DIRECTORY_SEPARATOR . 'documentos_director_pdf');
-                $rutaTemporal = $this->archivo_virtual->getRealPath(); 
+                $rutaTemporal = $this->archivo_virtual->getRealPath();
                 $rutaDestino = $directorio . DIRECTORY_SEPARATOR . $nombreArchivo;
 
                 if (!\Illuminate\Support\Facades\File::exists($directorio)) {
@@ -496,19 +496,66 @@ foreach ($this->dependencias_seleccionadas as $oficina_id) {
                 ]);
                 $rutaPdfGuardado = $rutaDestino;
             }
-            
+
+        $documentoRaiz = DB::connection('mysql_documentario')
+            ->table('documentos')
+            ->where('iddocumentos', $this->iddocument)
+            ->first();
+
+        $intentos = 0;
+        $maxIntentos = 20;
+
+        while ($documentoRaiz && $documentoRaiz->iddocumento_referencia !== null && $intentos < $maxIntentos) {
+            $documentoRaiz = DB::connection('mysql_documentario')
+                ->table('documentos')
+                ->where('iddocumentos', $documentoRaiz->iddocumento_referencia)
+                ->first();
+            $intentos++;
+        }
+
+        if ($documentoRaiz) {
+            $solicitud = DB::connection('mysql_documentario')
+                ->table('solicitudes_tramite')
+                ->where('iddocumentos', $documentoRaiz->iddocumentos)
+                ->where('estado', '!=', 'finalizado')
+                ->first();
+
+            if ($solicitud) {
+                if ($solicitud->oficina_emisora_id &&
+                    $solicitud->oficina_emisora_id == session('dependencia_id')) {
+
+                    DB::connection('mysql_documentario')
+                        ->table('solicitudes_tramite')
+                        ->where('id', $solicitud->id)
+                        ->update([
+                            'estado'             => 'finalizado',
+                            'fecha_finalizacion' => now(),
+                        ]);
+
+                    \Log::info("✅ Solicitud #{$solicitud->id} FINALIZADA. " .
+                        "Doc raíz: {$documentoRaiz->iddocumentos}, " .
+                        "Atendió depen: " . session('dependencia_id') .
+                        " ({$solicitud->oficina_emisora_id})");
+                } else {
+                    \Log::info("⏳ Solicitud #{$solicitud->id} NO finaliza aún. " .
+                        "Atendió depen: " . session('dependencia_id') .
+                        ", se requiere depen: {$solicitud->oficina_emisora_id}");
+                }
+            }
+        }
+
             DB::connection('mysql_documentario')->commit();
-            
+
             // ✅ 7. PREPARAR REDIRECCIÓN Y ACCIONES POSTERIORES PARA EXTERNOS
                                    if ($this->tipo_destinatario === 'externo') {
                 // ✅ OBTENER EL DOCUMENTO MATRIZ PARA LOS DATOS DE REFERENCIA
                 $documentoMatriz = $this->obtenerDocumentoMatriz($this->iddocument);
-                
+
                 $numeroDocumentoExterno = $documentoMatriz->numero_documento_externo ?? 'S/N';
                 $expedienteOriginal = $documentoMatriz->numero_de_exp ?? 'S/N';
 
                 $asuntoCorreo = "Respuesta Oficial - Exp. N° {$nuevoExpediente} - " . $this->asunto;
-                
+
                 $cuerpoCorreo = "Estimados {$this->entidad_externa_nombre},\n\n" .
                     "Por medio de la presente, adjuntamos la respuesta oficial al documento de su referencia:\n\n" .
                     "📄 Documento Externo N°: {$numeroDocumentoExterno}\n" .
@@ -537,14 +584,14 @@ foreach ($this->dependencias_seleccionadas as $oficina_id) {
             DB::connection('mysql_documentario')->rollBack();
             Log::error('Error al enviar documento: ' . $e->getMessage());
             session()->flash('error', "Error al insertar datos: " . $e->getMessage());
-            return null; 
+            return null;
         }
     }
 
     public function getCustomPreviewUrl()
 {
     if (!$this->archivo_virtual) return null;
-    
+
     // Obtenemos solo el nombre del archivo temporal de Livewire
     $filename = $this->archivo_virtual->getFilename();
     return route('documentario.pdf.preview', ['filename' => $filename]);
@@ -572,17 +619,17 @@ public function generarWord()
         if ($configuracion) {
             $textoAnio = $configuracion->nombre_año ?? $configuracion->nombre_anio ?? 'AÑO VIGENTE';
             $resoDirec = $configuracion->reso_direc ?? $configuracion->resolucion ?? 'RESOLUCIÓN DIRECTORAL';
-            
+
             $template->setValue('texto_anio_oficial', $textoAnio);
             $template->setValue('nombre_anio', $resoDirec);
-            
+
             if (!empty($configuracion->logo)) {
                 $rutaLogo = public_path($configuracion->logo);
                 if (file_exists($rutaLogo)) {
                     $template->setImageValue('logo', [
-                        'path' => $rutaLogo, 
-                        'width' => 90, 
-                        'height' => 90, 
+                        'path' => $rutaLogo,
+                        'width' => 90,
+                        'height' => 90,
                         'ratio' => true
                     ]);
                 }
@@ -601,11 +648,11 @@ public function generarWord()
             ->first();
 
         // 4. DATOS DEL DESTINATARIO (Oficina de destino seleccionada)
-      $primerDestinoId = !empty($this->dependencias_seleccionadas) 
-    ? $this->dependencias_seleccionadas[0] 
+      $primerDestinoId = !empty($this->dependencias_seleccionadas)
+    ? $this->dependencias_seleccionadas[0]
     : null;
 
-$dependenciaReceptor = $primerDestinoId 
+$dependenciaReceptor = $primerDestinoId
     ? DB::connection('mysql_documentario')
         ->table('dependencias')
         ->where('iddependencias', $primerDestinoId)
@@ -627,7 +674,7 @@ if (count($this->dependencias_seleccionadas) > 1) {
             ->first();
 
         $nombreTipoDoc = $tipoDoc ? strtoupper($tipoDoc->nombre_documento) : 'DOCUMENTO';
-        
+
         // Formateamos el correlativo a 3 dígitos (ej: 001) usando el preview que ya calculamos
         $nroFormateado = str_pad($this->correlativoPreview ?? 1, 3, "0", STR_PAD_LEFT);
 
@@ -636,17 +683,17 @@ if (count($this->dependencias_seleccionadas) > 1) {
         $template->setValue('nro_doc', $nroFormateado);
         $template->setValue('anio', date('Y'));
         $template->setValue('siglas', $dependenciaEmisor->siglas ?? 'S/N');
-        
+
         $template->setValue('destinatario_nombre', $nombreDestinatario);
         $template->setValue('destinatario_cargo', $cargoDestinatario);
-        
+
         $template->setValue('usuario_nombre', strtoupper($perfilUsuario->nombre ?? Auth::user()->name ?? 'USUARIO'));
         $template->setValue('dependencia', strtoupper($dependenciaEmisor->nombre_dependencia ?? 'SIN DEPENDENCIA'));
-        
+
         $template->setValue('asunto', strtoupper($this->asunto ?? 'SIN ASUNTO'));
         $template->setValue('folio', $this->folio ?? '0');
         $template->setValue('fecha', now()->translatedFormat('d \d\e F \d\e\l Y'));
-        
+
         // Lógica de referencia
         if ($this->agregarReferencia && !empty($this->referenciaTexto)) {
             $template->setValue('referencia', "REFERENCIA     : " . strtoupper($this->referenciaTexto));
@@ -657,7 +704,7 @@ if (count($this->dependencias_seleccionadas) > 1) {
         // 7. GENERACIÓN Y DESCARGA DEL ARCHIVO
         $fileName = 'Borrador_' . ($nombreTipoDoc ?? 'Doc') . '_' . $nroFormateado . '_' . time() . '.docx';
         $tempFile = tempnam(sys_get_temp_dir(), 'word');
-        
+
         $template->saveAs($tempFile);
 
         // En Livewire, devolver un response()->download() desde un método público funciona perfectamente

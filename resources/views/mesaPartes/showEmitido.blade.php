@@ -116,7 +116,13 @@
                                                                 Seleccione
                                                                 tipo
                                                                 documento ...</option>
-                                                            @if ($rol->nombre_dependencia == 'Mesa de Partes' && $queryDoc->est_firma == 0)
+                                                            @if (session('dependencia_id') == 24 && $queryDoc->est_firma == 0)
+                                                                <option value="1"
+                                                                    {{ $queryDoc->idtipo_documento == 1 ? 'selected' : '' }}>
+                                                                    Fut</option>
+                                                            @endif
+
+                                                            @if (session('dependencia_id') == 4 || session('dependencia_id') == 5 || session('dependencia_id') == 2)
                                                                 <option value="1"
                                                                     {{ $queryDoc->idtipo_documento == 1 ? 'selected' : '' }}>
                                                                     Fut</option>
