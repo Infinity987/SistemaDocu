@@ -1,21 +1,21 @@
 @extends('adminlte::page')
 
-@section('title', 'Bachiller/Titulación')
+@section('title', 'Bachiller y Titulación')
 
 @section('content_header')
-    <div class="callout callout-info">
+    <div class="callout callout-info border-left-0 border-right-0 border-top-0" style="border-bottom: 3px solid #17a2b8; border-radius: 0;">
         <section class="content-header p-0">
             <div class="container-fluid">
-                <div class="row">
+                <div class="row align-items-center">
                     <div class="col-sm-6">
-                        <h1>
-                            <i class="fas fa-graduation-cap"></i> - TRÁMITES DE GRADOS Y TÍTULOS
+                        <h1 class="m-0 text-dark">
+                            <i class="fas fa-graduation-cap text-primary mr-2"></i> Trámites de Grados y Títulos
                         </h1>
                     </div>
                     <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{ route('egresado.index') }}">Inicio</a></li>
-                            <li class="breadcrumb-item active">Bachiller/Titulación</li>
+                        <ol class="breadcrumb float-sm-right bg-transparent p-0">
+                            <li class="breadcrumb-item"><a href="{{ route('egresado.index') }}" class="text-muted">Inicio</a></li>
+                            <li class="breadcrumb-item active text-primary font-weight-bold">Grados y Títulos</li>
                         </ol>
                     </div>
                 </div>
@@ -29,130 +29,182 @@
         
         {{-- Mensajes de sesión --}}
         @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-check-circle mr-2"></i> {{ session('success') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle me-2"></i> {{ session('error') }}
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-exclamation-circle mr-2"></i> {{ session('error') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
             </div>
         @endif
 
-        {{-- Tarjetas de Trámites --}}
-        <div class="row">
-            @foreach ($tramites as $tramite)
-                <div class="col-md-6 mb-4">
-                    <div class="card {{ $tramite->tipo === 'bachiller' ? 'card-primary' : 'card-success' }} card-outline">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas {{ $tramite->tipo === 'bachiller' ? 'fa-graduation-cap' : 'fa-award' }}"></i>
-                                {{ $tramite->nombre }}
-                            </h3>
-                            <div class="card-tools">
-                                @if ($tramite->solicitud)
-                                    @php
-                                        $estadoClass = match($tramite->solicitud->estado) {
-                                            'pendiente' => 'badge-warning',
-                                            'en_proceso' => 'badge-info',
-                                            'observado' => 'badge-danger',
-                                            'finalizado' => 'badge-success',
-                                            'cancelado' => 'badge-secondary',
-                                        };
-                                    @endphp
-                                    <span class="badge {{ $estadoClass }}">{{ strtoupper(str_replace('_', ' ', $tramite->solicitud->estado)) }}</span>
-                                @else
-                                    <span class="badge badge-secondary">NO INICIADO</span>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted small">{{ $tramite->descripcion }}</p>
-                            
-                            @if ($tramite->plazo_maximo_dias)
-                                <p class="small">
-                                    <i class="fas fa-clock text-info"></i> 
-                                    <strong>Plazo máximo:</strong> {{ $tramite->plazo_maximo_dias }} días hábiles
-                                </p>
-                            @endif
+        {{-- ========================================== --}}
+        {{-- SISTEMA DE PESTAÑAS (TABS) --}}
+        {{-- ========================================== --}}
+        <ul class="nav nav-tabs" id="custom-tabs-one-tab" role="tablist" style="margin-bottom: -1px;">
+    <li class="nav-item">
+        <a class="nav-link active font-weight-bold" id="tab-bachiller" data-toggle="pill" href="#content-bachiller" role="tab" aria-controls="content-bachiller" aria-selected="true">
+            <i class="fas fa-user-graduate mr-1"></i> Grado de Bachiller
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link font-weight-bold" id="tab-titulo" data-toggle="pill" href="#content-titulo" role="tab" aria-controls="content-titulo" aria-selected="false">
+            <i class="fas fa-award mr-1"></i> Título Profesional
+        </a>
+    </li>
+    {{-- ✅ NUEVA PESTAÑA: PROYECTOS DE INVESTIGACIÓN --}}
+    <li class="nav-item">
+        <a class="nav-link font-weight-bold" id="tab-proyectos" data-toggle="pill" href="#content-proyectos" role="tab" aria-controls="content-proyectos" aria-selected="false">
+            <i class="fas fa-flask mr-1"></i> Mis Proyectos de Investigación
+        </a>
+    </li>
+</ul>
 
-                            {{-- Lista de Requisitos --}}
-                            <h6 class="mt-3 mb-2">
-                                <i class="fas fa-list-check"></i> Requisitos:
-                            </h6>
-                            <ul class="list-group list-group-flush">
-                                @foreach ($tramite->requisitos as $requisito)
-                                    <li class="list-group-item d-flex align-items-start px-0">
-                                        <span class="badge badge-primary mr-2">{{ $requisito->codigo_requisito }}</span>
-                                        <div>
-                                            <strong>{{ $requisito->nombre_requisito }}</strong>
-                                            @if ($requisito->descripcion)
-                                                <br>
-                                                <small class="text-muted">{{ $requisito->descripcion }}</small>
-                                            @endif
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
-
-                            {{-- Botón de Acción --}}
-                            <div class="mt-3">
-                                @if ($tramite->solicitud)
-                                    @if ($tramite->solicitud->estado === 'finalizado')
-                                        <button class="btn btn-success btn-block" disabled>
-                                            <i class="fas fa-check-circle"></i> Trámite Finalizado
-                                        </button>
-                                    @elseif ($tramite->solicitud->estado === 'observado')
-                                        <a href="{{ route('documentario.observaciones.index') }}" class="btn btn-warning btn-block">
-                                            <i class="fas fa-exclamation-triangle"></i> Ver Observación
-                                        </a>
-                                    @else
-                                        <button class="btn btn-info btn-block" disabled>
-                                            <i class="fas fa-spinner fa-spin"></i> En Proceso
-                                        </button>
-                                    @endif
-                                @else
-                                    <button class="btn btn-primary btn-block btn-iniciar-tramite" 
-                                            data-tramite-id="{{ $tramite->id }}"
-                                            data-tramite-nombre="{{ $tramite->nombre }}">
-                                        <i class="fas fa-play-circle"></i> Iniciar Trámite
-                                    </button>
-                                @endif
+            <div class="card-body p-4" style="background-color: #f8f9fa;">
+                <div class="tab-content" id="custom-tabs-one-tabContent">
+                    
+                    {{-- ========================================== --}}
+                    {{-- PESTAÑA 1: BACHILLER --}}
+                    {{-- ========================================== --}}
+                    @php $tramiteBachiller = $tramites->firstWhere('tipo', 'bachiller'); @endphp
+                    <div class="tab-pane fade show active" id="content-bachiller" role="tabpanel" aria-labelledby="tab-bachiller">
+                        @if($tramiteBachiller)
+                            @include('partials.tramite-card', ['tramite' => $tramiteBachiller, 'color' => 'primary', 'icon' => 'fa-user-graduate'])
+                        @else
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-info-circle fa-3x mb-3 text-gray-400"></i>
+                                <h5>No hay trámites de Bachiller disponibles en este momento.</h5>
                             </div>
-                        </div>
+                        @endif
                     </div>
-                </div>
-            @endforeach
-        </div>
 
+                    {{-- ========================================== --}}
+                    {{-- PESTAÑA 2: TÍTULO PROFESIONAL --}}
+                    {{-- ========================================== --}}
+                    @php $tramiteTitulo = $tramites->firstWhere('tipo', 'titulo'); @endphp
+                    <div class="tab-pane fade" id="content-titulo" role="tabpanel" aria-labelledby="tab-titulo">
+                        @if($tramiteTitulo)
+                            @include('partials.tramite-card', ['tramite' => $tramiteTitulo, 'color' => 'success', 'icon' => 'fa-award'])
+                        @else
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-info-circle fa-3x mb-3 text-gray-400"></i>
+                                <h5>No hay trámites de Título disponibles en este momento.</h5>
+                            </div>
+                        @endif
+                    </div>
+
+                      {{-- ✅ NUEVO CONTENIDO: PESTAÑA DE PROYECTOS --}}
+    {{-- ✅ NUEVO CONTENIDO: PESTAÑA DE PROYECTOS (SOLO LECTURA PARA EL ALUMNO) --}}
+<div class="tab-pane fade" id="content-proyectos" role="tabpanel" aria-labelledby="tab-proyectos">
+    <div class="p-2">
+        @if($misProyectos->isEmpty())
+            <div class="card border-0 shadow-sm text-center p-5">
+                <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Aún no tienes proyectos de investigación asignados.</h5>
+                <p class="text-muted small">Cuando la administración registre tu proyecto, aparecerá aquí con los detalles de tu asesor y el estado actual.</p>
+            </div>
+        @else
+            <div class="table-responsive bg-white rounded shadow-sm p-3">
+                <table class="table table-hover align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 5%">ID</th>
+                            <th style="width: 40%">Título de Investigación</th>
+                            <th style="width: 20%">Tipo de Trámite</th>
+                            <th style="width: 20%">Asesor Asignado</th>
+                            <th style="width: 15%" class="text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($misProyectos as $proy)
+                            <tr>
+                                <td class="font-weight-bold text-muted">#{{ $proy->id_proyecto }}</td>
+                                <td class="font-weight-bold text-dark">{{ $proy->titulo_investigacion }}</td>
+                                <td>
+                                    <span class="badge {{ $proy->tipo_tramite_nombre == 'TÍTULO PROFESIONAL' ? 'badge-success' : 'badge-info' }}">
+                                        {{ $proy->tipo_tramite_nombre }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <i class="fas fa-user-tie text-primary mr-1"></i> {{ $proy->nombre_asesor }}
+                                </td>
+                                <td class="text-center">
+                                    @if($proy->estado == 4)
+                                        <span class="badge badge-success p-2">APROBADO</span>
+                                        {{-- Aquí podrías agregar un botón para descargar su resolución si ya está lista --}}
+                                    @elseif($proy->estado == 3)
+                                        <span class="badge badge-warning p-2">APTO SUSTENTACIÓN</span>
+                                    @else
+                                        <span class="badge badge-secondary p-2">{{ strtoupper($proy->estado_texto) }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+</div>
+
+                </div>
+            </div>
+        </div>
     </div>
 @stop
 
 @section('css')
     <style>
-        .card-outline {
-            border-top: 3px solid;
-        }
-        .card-primary.card-outline {
-            border-top-color: #007bff;
-        }
-        .card-success.card-outline {
-            border-top-color: #28a745;
-        }
-        .list-group-item {
+        /* Estilos para las pestañas */
+        .nav-tabs .nav-link {
             border: none;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 3px solid transparent;
+            color: #6c757d;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
         }
-        .badge-primary {
-            background-color: #007bff;
-            min-width: 25px;
+        .nav-tabs .nav-link:hover {
+            color: #007bff;
+            border-bottom-color: #cce5ff;
+        }
+        .nav-tabs .nav-link.active {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            background-color: transparent;
+            font-weight: 700;
+        }
+        /* Estilos para la tarjeta del trámite */
+        .tramite-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .tramite-card:hover {
+            transform: translateY(-3px);
+        }
+        .requisito-item {
+            background-color: #ffffff;
+            border-left: 4px solid #007bff;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        .requisito-item:hover {
+            background-color: #f1f5f9;
+            border-left-color: #0056b3;
+        }
+        .badge-estado {
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
         }
     </style>
 @stop
@@ -165,25 +217,28 @@
             let tramiteNombre = $(this).data('tramite-nombre');
 
             Swal.fire({
-                title: '¿Iniciar trámite?',
-                html: `<p>Estás a punto de iniciar el trámite de <strong>${tramiteNombre}</strong>.</p>
-                       <p class="text-muted small">Se te solicitarán los documentos requeridos.</p>`,
+                title: '¿Deseas iniciar este trámite?',
+                html: `<p class="mb-3">Estás a punto de iniciar el proceso de <strong>${tramiteNombre}</strong>.</p>
+                       <p class="text-muted small mb-0">Asegúrate de tener todos los documentos requeridos listos en formato PDF.</p>`,
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#28a745',
                 cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Sí, iniciar',
+                confirmButtonText: '<i class="fas fa-check mr-1"></i> Sí, iniciar',
                 cancelButtonText: 'Cancelar'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // Aquí redirigiremos al formulario de solicitud
-                    // Por ahora, mostramos un mensaje
+                    // Aquí redirigiremos al formulario de "Crear Documento" pre-llenado
+                    // Ejemplo: window.location.href = `/documentario/create?tramite_id=${tramiteId}`;
                     Swal.fire({
-                        title: 'Próximamente',
-                        text: 'El formulario de solicitud estará disponible en la siguiente fase.',
-                        icon: 'info',
-                        timer: 3000,
+                        title: '¡Excelente!',
+                        text: 'Redirigiendo al formulario de solicitud...',
+                        icon: 'success',
+                        timer: 1500,
                         showConfirmButton: false
+                    }).then(() => {
+                        // window.location.href = "{{ route('documentario.mesapar.index') }}?tramite_id=" + tramiteId;
+                        console.log("Redirigir a: /documentario/create?tramite_id=" + tramiteId);
                     });
                 }
             });
