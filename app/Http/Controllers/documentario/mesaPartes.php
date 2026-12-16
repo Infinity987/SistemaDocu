@@ -103,13 +103,13 @@ class mesaPartes extends Controller
                     LEFT JOIN dependencias ON m.iddependencias_receptor = dependencias.iddependencias
                 WHERE d.idtipo_documento = ? AND d.emisor = ? AND d.est_firma = ?";
 
-        if (session('dependencia_id') == 2 || session('dependencia_id') == 4) {
+        if (session('dependencia_id') == 2 || session('dependencia_id') == 4 || session('dependencia_id') == 5) {
             // dd("holaa");
             $qf1 = $q1 . ' AND d.id_user = ? ORDER BY d.numero_de_exp DESC';
             $query_emitidos = DB::connection('mysql_documentario')->select($qf1, [$idtipo_docu, $emisor, 1, Auth::user()->id]);
         }
 
-        if (session('dependencia_id') != 2 and session('dependencia_id') != 4) {
+        if (session('dependencia_id') != 2 and session('dependencia_id') != 4 and session('dependencia_id') != 5) {
             $qf1 = $q1 . ' ORDER BY d.numero_de_exp DESC';
             $query_emitidos = DB::connection('mysql_documentario')->select($qf1, [$idtipo_docu, $emisor, 1]);
         }

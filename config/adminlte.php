@@ -762,10 +762,10 @@ return [
             'can' => 'egresado.index'
         ],
         [
-            'text' => 'Buscar',
+            'text' => 'Buscar D.',
             'route' => 'documentario.searchDocu.index',
             'icon' => 'fas fa-search',
-            'active' => ['admin/searchDocu*'],
+            'active' => ['documentario/searchDocu*'],
             'can' => 'egresado.index'
         ],
 
