@@ -129,6 +129,20 @@
                                     @error('id_carrera') <span class="text-danger font-weight-bold mt-1 d-block" style="font-size: 0.9rem;">{{ $message }}</span> @enderror
                                 </div>
 
+
+                                <div class="col-md-6 form-group mb-3">
+    <label class="font-weight-bold text-dark">3. Línea de Investigación:</label>
+    <select wire:model="id_linea_investigacion" class="form-control @error('id_linea_investigacion') is-invalid @enderror">
+        <option value="">-- SELECCIONE LA LÍNEA DE INVESTIGACIÓN --</option>
+        @foreach ($lineasInvestigacion as $linea)
+            <option value="{{ $linea->id }}">{{ $linea->nombre }}</option>
+        @endforeach
+    </select>
+    @error('id_linea_investigacion') 
+        <span class="text-danger font-weight-bold mt-1 d-block" style="font-size: 0.9rem;">{{ $message }}</span> 
+    @enderror
+</div>
+
                                 {{-- Título de Investigación --}}
                                 <div class="col-12 form-group mb-2">
                                     <label class="font-weight-bold text-dark">3. Título de Investigación (Completo):</label>
@@ -168,6 +182,12 @@
                         {{ $proyectoSeleccionado->nombre_tramite_texto }}
                     </span>
                     <h4 class="font-weight-bold text-gray-900 mb-1">{{ $proyectoSeleccionado->titulo_investigacion }}</h4>
+
+                     @if($proyectoSeleccionado->nombre_linea_investigacion)
+        <p class="text-primary mb-1 font-weight-bold" style="font-size: 0.9rem;">
+            <i class="fas fa-flask mr-1"></i> Línea de Investigación: {{ $proyectoSeleccionado->nombre_linea_investigacion }}
+        </p>
+    @endif
                     <p class="text-muted mb-0 font-italic" style="font-size: 0.95rem;">
                         <strong>Estado de flujo actual:</strong> 
                         @if((int)$proyectoSeleccionado->estado == 1) REGISTRADO @else PROCESADO @endif

@@ -646,6 +646,13 @@ return [
             'active' => ['admin/searchDocu*'],
             'can' => 'rol-docente'
         ],
+         [
+            'text' => 'Asesor/Informantes',
+            'route' => 'docente.gradostitulos.index',
+            'icon' => 'fas fa-graduation-cap',
+            'active' => ['docente/gradostitulos*'],
+            'can' => 'rol-docente',
+        ],
         // FIN ROL DOCENTE
 
         // INICIO TRAMITE DOCUMENTARIO
