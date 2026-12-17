@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class egresadoController extends Controller
 {
@@ -58,15 +59,50 @@ class egresadoController extends Controller
             ->table('proyecto_investigacion as pi')
             ->join('alumno_proyecto as ap', 'pi.id_proyecto', '=', 'ap.id_proyecto')
             ->leftJoin('tipo_tramite as tt', 'pi.tipo_tramite', '=', 'tt.id_tipo_tramite')
-            ->where('ap.id_alumno', $usuario->dni) // Ajusta 'dni' si tu campo en la tabla users se llama diferente (ej: username, documento)
+            ->where('ap.id_alumno', $usuario->dni)
             ->select(
                 'pi.id_proyecto',
                 'pi.titulo_investigacion',
                 'pi.estado',
+                'pi.iddocumentos_vinculado',
+                'pi.ruta_proyecto_pdf',
+                'pi.iddocumentos_resolucion', // El ID del documento original que enviamos (ej: 12)
                 'tt.nombre_tramite as tipo_tramite_nombre'
             )
             ->orderBy('pi.id_proyecto', 'desc')
             ->get();
+
+            foreach ($misProyectos as $proyecto) {
+            $idDocOriginal = $proyecto->iddocumentos_resolucion;
+            $proyecto->id_doc_para_descargar = $idDocOriginal;
+            $proyecto->estado_resolucion = 0;
+
+            if ($idDocOriginal) {
+                // 1. Verificar estado del original
+                $movOriginal = DB::connection('mysql_documentario')
+                    ->table('movimiento')
+                    ->where('iddocumentos', $idDocOriginal)
+                    ->orderBy('idmovimiento', 'desc')
+                    ->first();
+                
+                if ($movOriginal) {
+                    $proyecto->estado_resolucion = $movOriginal->idestado;
+                }
+
+                // 2. Si está en 3 o 4, buscar el documento que lo referencia (el firmado por el Director)
+                if (in_array($proyecto->estado_resolucion, [3, 4])) {
+                    $docFirmado = DB::connection('mysql_documentario')
+                        ->table('documentos')
+                        ->where('iddocumento_referencia', $idDocOriginal)
+                        ->orderBy('iddocumentos', 'desc')
+                        ->first();
+                    
+                    if ($docFirmado) {
+                        $proyecto->id_doc_para_descargar = $docFirmado->iddocumentos;
+                    }
+                }
+            }
+            }
 
         // 3. Enriquecemos cada proyecto con el nombre de su asesor activo (CONSULTA EN DOS PASOS)
         foreach ($misProyectos as $proyecto) {
@@ -99,10 +135,52 @@ class egresadoController extends Controller
                 2 => 'En Evaluación',
                 3 => 'Apto para Sustentación',
                 4 => 'Aprobado',
+                   5 => 'Observado / Pendiente de Subsanación',
                 default => 'Desconocido'
             };
         }
 
         return view('egresado.bachiller', compact('tramites', 'usuario', 'misProyectos'));
     }
+
+    public function verPdfProyecto($id_proyecto)
+{
+    $usuario = Auth::user();
+
+    // 1. Verificar que el proyecto existe y obtener la ruta del PDF
+    $proyecto = DB::connection('mysql_documentario')
+        ->table('proyecto_investigacion')
+        ->where('id_proyecto', $id_proyecto)
+        ->first();
+
+    if (!$proyecto) {
+        return redirect()->back()->with('error', 'El proyecto no existe.');
+    }
+
+    // 2. ✅ SEGURIDAD: Verificar que el usuario logueado es integrante del proyecto
+    $esIntegrante = DB::connection('mysql_documentario')
+        ->table('alumno_proyecto')
+        ->where('id_proyecto', $id_proyecto)
+        ->where('id_alumno', $usuario->dni)
+        ->where('estado_alumno', 1)
+        ->exists();
+
+    if (!$esIntegrante) {
+        abort(403, 'No tienes permiso para ver este documento.');
+    }
+
+    // 3. Verificar que el archivo exista físicamente
+    if (!$proyecto->ruta_proyecto_pdf || !Storage::disk('public')->exists($proyecto->ruta_proyecto_pdf)) {
+        return redirect()->back()->with('error', 'El archivo PDF no se encuentra disponible.');
+    }
+
+    // 4. Servir el archivo (inline = se abre en el navegador, no se descarga)
+    $rutaCompleta = storage_path('app/public/' . $proyecto->ruta_proyecto_pdf);
+    $nombreArchivo = 'Proyecto_' . $proyecto->id_proyecto . '.pdf';
+
+    return response()->file($rutaCompleta, [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => 'inline; filename="' . $nombreArchivo . '"'
+    ]);
+}
 }

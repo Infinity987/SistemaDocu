@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\HorarioController;
 use App\Http\Controllers\Admin\semesAcademicoController;
 use App\Http\Controllers\Admin\reporteActaEvaController;
 use App\Http\Controllers\encargadosController;
+use App\Http\Controllers\Sunedutramite;
 
 
 Route::resource('users', UserController::class)->names('admin.users');
@@ -162,6 +163,9 @@ route::get('/reporte/acta/evaluacion/pdf/{iddocente_curso}/{tipo}',[reporteActaE
 route::get('/reporte/calificaciones/cursos',[reporteActaEvaController::class, 'califiCursoindex'])->middleware('auth')->name('califiCurso.index');
 route::get('/reporte/calificaciones/cursos/{id_alumno}/{idmatricula}',[reporteActaEvaController::class, 'pdfcalifiCurso'])->middleware('auth')->name('pdf.pdfcalifiCurso');
 route::get('/reporte/nota/notas_general',[reporteActaEvaController::class, 'indexnotageneral'])->middleware('auth')->name('notageneral.index');
+//proceso sunedu
+route::get('/sunedu',[Sunedutramite::class, 'index'])->middleware('auth')->name('sunedu.index');
+Route::get('/sunedu/descargar-excel', [Sunedutramite::class, 'generarExcel'])->name('sunedu.excel')->middleware('auth');
 
 
 

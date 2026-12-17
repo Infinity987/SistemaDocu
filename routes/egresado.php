@@ -18,3 +18,5 @@ use App\Http\Controllers\egresado\egresadoController;
 */
 Route::get('/index', [egresadoController::class, 'index'])->name('index');
 Route::get('/bachiller', [egresadoController::class, 'bachiller'])->name('bachiller.index');
+// Ruta para ver/descargar el PDF del proyecto del egresado
+Route::get('/egresado/proyecto/{id_proyecto}/ver-pdf', [egresadoController::class, 'verPdfProyecto'])->name('proyecto.ver-pdf');

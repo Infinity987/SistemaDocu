@@ -9,7 +9,7 @@
                 <div class="row align-items-center">
                     <div class="col-sm-6">
                         <h1 class="m-0 text-dark">
-                            <i class="fas fa-chalkboard-teacher text-primary mr-2"></i> Mis Proyectos de Investigación (Como Asesor)
+                            <i class="fas fa-chalkboard-teacher text-primary mr-2"></i> Mis Proyectos de Investigación 
                         </h1>
                     </div>
                     <div class="col-sm-6">
@@ -88,14 +88,75 @@
                                     </div>
                                 @endif
 
+                                  {{-- ✅ NUEVA SECCIÓN: DOCUMENTO DEL PROYECTO --}}
+                                <div class="row align-items-center bg-light p-3 rounded mb-3">
+                                    <div class="col-md-8">
+                                        <h6 class="font-weight-bold text-dark mb-1">
+                                            <i class="fas fa-file-pdf text-danger mr-2"></i> Ejemplar del Proyecto de Investigación
+                                        </h6>
+                                        <small class="text-muted">Revisa el archivo adjunto por los alumnos para brindar tu asesoría.</small>
+                                    </div>
+                                    <div class="col-md-4 text-md-right mt-2 mt-md-0">
+                                        @if($proy->ruta_proyecto_pdf)
+                                            <a href="{{ route('documentario.proyecto.ver-pdf', $proy->id_proyecto) }}" target="_blank" class="btn btn-danger btn-block shadow-sm">
+                                                <i class="fas fa-eye mr-1"></i> Ver Proyecto (PDF)
+                                            </a>
+                                        @else
+                                            <span class="badge badge-secondary p-2 font-weight-normal">
+                                                <i class="fas fa-minus-circle mr-1"></i> Sin archivo adjunto
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                                                                {{-- ✅ NUEVA SECCIÓN: RESOLUCIÓN DIRECTORAL --}}
+                                <div class="row align-items-center bg-light p-3 rounded mb-3 mt-3">
+                                    <div class="col-md-8">
+                                        <h6 class="font-weight-bold text-dark mb-1">
+                                            <i class="fas fa-stamp text-success mr-2"></i> Resolución Directoral
+                                        </h6>
+                                        <small class="text-muted">Documento oficial de aprobación del proyecto.</small>
+                                    </div>
+                                    <div class="col-md-4 text-md-right mt-2 mt-md-0">
+                                        @if($proy->iddocumentos_resolucion)
+                                            @php
+                                                $estadoRes = $proy->estado_resolucion ?? 0;
+                                                $idParaDescargar = $proy->id_doc_para_descargar ?? $proy->iddocumentos_resolucion;
+                                            @endphp
+
+                                            @if(in_array($estadoRes, [3, 4]))
+                                                <a href="{{ route('documentario.ver-pdf-sgd', $idParaDescargar) }}" target="_blank" class="btn btn-success btn-block shadow-sm">
+                                                    <i class="fas fa-download mr-1"></i> Descargar Firmada
+                                                </a>
+                                            @else
+                                                <span class="badge badge-warning p-2 font-weight-normal">
+                                                    <i class="fas fa-clock mr-1"></i> En proceso de firma
+                                                </span>
+                                            @endif
+                                        @else
+                                            <span class="badge badge-secondary p-2 font-weight-normal">
+                                                <i class="fas fa-minus-circle mr-1"></i> No generada
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
                                 <hr class="my-4">
 
-                                <div class="text-right">
-                                    {{-- Aquí en el futuro agregaremos botones como "Subir Observación", "Aprobar Etapa", etc. --}}
-                                    <button class="btn btn-outline-primary" disabled>
-                                        <i class="fas fa-tools mr-1"></i> Acciones de Asesor (Próximamente)
-                                    </button>
-                                </div>
+                                                               {{-- ✅ SECCIÓN: ACCIÓN PARA LECTORES INFORMANTES --}}
+                                @if($proy->id_rol_proyecto == 3) {{-- Solo si es Informante --}}
+                                    <div class="row align-items-center bg-light p-3 rounded mb-3 mt-3 border-left border-info" style="border-left-width: 4px !important;">
+                                        <div class="col-md-8">
+                                            <h6 class="font-weight-bold text-dark mb-1">
+                                                <i class="fas fa-file-signature text-info mr-2"></i> Tu Rol: Lector Informante
+                                            </h6>
+                                            <small class="text-muted">Remite el informe de lectura consensuado a la Unidad de Investigación.</small>
+                                        </div>
+                                        <div class="col-md-4 text-md-right mt-2 mt-md-0">
+                                            {{-- Llamamos al componente Livewire que acabamos de crear --}}
+                                            @livewire('enviar-informe-informantes', ['proyectoId' => $proy->id_proyecto], key($proy->id_proyecto))
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>

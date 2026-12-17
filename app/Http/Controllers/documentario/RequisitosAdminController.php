@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;      // ✅ AGREGAR ESTA LÍNEA
+use Illuminate\Support\Facades\Storage; 
 
 class RequisitosAdminController extends Controller
 {
@@ -263,4 +265,57 @@ class RequisitosAdminController extends Controller
 
         return view('mesaPartes.tramitebachillertitulo.tramite', compact('tramites'));
     }
+    
+  public function verPdfSgd($id)
+{
+    // ✅ CORRECCIÓN: Buscar por 'iddocumentos', no por 'iddocumenpdf'
+    $archivo = DB::connection('mysql_documentario')
+        ->table('documenpdf')
+        ->where('iddocumentos', $id) /
+        ->first();
+    
+    if (!$archivo) {
+        abort(404, 'Archivo no encontrado en la base de datos para el documento ID: ' . $id);
+    }
+
+    // 2. Ruta del archivo
+    $rutaCompleta = public_path('documentos/documentos_director_pdf/' . $archivo->nombre_del_documento);
+
+    if (!file_exists($rutaCompleta)) {
+        abort(404, 'El archivo físico no existe en el servidor: ' . $archivo->nombre_del_documento);
+    }
+
+    // 3. Servir el archivo
+    return response()->file($rutaCompleta, [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => 'inline; filename="' . $archivo->nombre_del_documento . '"'
+    ]);
+}
+public function verPdfProyecto($id_proyecto)
+{
+    // 1. Buscar el proyecto por su ID
+    $proyecto = DB::connection('mysql_documentario')
+        ->table('proyecto_investigacion')
+        ->where('id_proyecto', $id_proyecto)
+        ->first();
+
+    // 2. Verificar que exista y tenga una ruta de PDF registrada
+    if (!$proyecto || !$proyecto->ruta_proyecto_pdf) {
+        abort(404, 'El proyecto o el archivo PDF no están registrados.');
+    }
+
+    // 3. Verificar que el archivo exista físicamente en el servidor
+    if (!Storage::disk('public')->exists($proyecto->ruta_proyecto_pdf)) {
+        abort(404, 'El archivo PDF no se encuentra físicamente en el servidor.');
+    }
+
+    // 4. Servir el archivo (inline = se abre en el navegador)
+    $rutaCompleta = storage_path('app/public/' . $proyecto->ruta_proyecto_pdf);
+    $nombreArchivo = 'Proyecto_' . $proyecto->id_proyecto . '.pdf';
+
+    return response()->file($rutaCompleta, [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => 'inline; filename="' . $nombreArchivo . '"'
+    ]);
+}
 }

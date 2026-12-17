@@ -285,7 +285,25 @@
                                                                     @endforeach
                                                                 </select>
                                                                 <span id="para_su_error" class="text-danger"></span>
+
+                                                                
                                                             @endif
+
+                                                            <div class="form-group" id="div-proyecto-vinculado" style="display: none;">
+    <label class="text-primary font-weight-bold">
+        <i class="fas fa-link mr-1"></i> Vincular a su Proyecto de Investigación *
+    </label>
+    <select name="id_proyecto_vinculado" id="id_proyecto_vinculado" class="form-control">
+        <option value="">-- Seleccione su proyecto pendiente --</option>
+        @foreach($misProyectosPendientes as $proy)
+            <option value="{{ $proy->id_proyecto }}">
+                #{{ $proy->id_proyecto }} - {{ Str::limit($proy->titulo_investigacion, 60) }}
+            </option>
+        @endforeach
+    </select>
+    <small class="text-muted">Seleccione el proyecto al que pertenece esta solicitud.</small>
+</div>
+                                                            
                                                         </div>
                                                     </div>
 
@@ -1469,4 +1487,42 @@
             fields.style.display = checkbox.checked ? 'block' : 'none';
         }
     </script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectRequisito = document.getElementById('select_requisito');
+        const divProyecto = document.getElementById('div-proyecto-vinculado');
+        const selectProyecto = document.getElementById('id_proyecto_vinculado');
+
+        console.log('1. ¿Existe el select de requisitos?', selectRequisito);
+
+        if (selectRequisito) {
+            selectRequisito.addEventListener('change', function() {
+                console.log('2. ¡Evento change disparado!');
+                
+                let textoOpcion = this.options[this.selectedIndex].text;
+                console.log('3. Texto de la opción seleccionada:', textoOpcion);
+                
+                // Extrae el código que está entre corchetes [ ]
+                let match = textoOpcion.match(/\[(.*?)\]/);
+                let codigoSeleccionado = match ? match[1].trim() : '';
+                console.log('4. Código extraído de los corchetes:', codigoSeleccionado);
+
+                // ⚠️ IMPORTANTE: Cambia 'APROB_PROYECTO' por el código REAL de tu BD
+                // Si en tu BD el código es 'e', '5', o 'PROY', ponlo aquí.
+                if (codigoSeleccionado === 'APROB_PROYECTO') { 
+                    console.log('5. ¡Condición cumplida! Mostrando el div de proyectos.');
+                    divProyecto.style.display = 'block';
+                    selectProyecto.setAttribute('required', 'required');
+                } else {
+                    console.log('5. Condición NO cumplida. Ocultando div.');
+                    divProyecto.style.display = 'none';
+                    selectProyecto.removeAttribute('required');
+                    selectProyecto.value = '';
+                }
+            });
+        } else {
+            console.error('ERROR CRÍTICO: No se encontró el elemento con id="select_requisito"');
+        }
+    });
+</script>
 @stop

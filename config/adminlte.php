@@ -427,6 +427,14 @@ return [
             'icon' => 'fas fa-clipboard',
             'can' => 'rol-admin'
         ],
+        ['header' => 'PROCESO SUNEDU', 'can' => 'rol-admin',],
+        [
+            'text' => 'Reporte sunedu',
+            'route' => 'sunedu.index',
+            'icon' => 'fas fa-clipboard',
+            'can' => 'rol-admin'
+        ],
+        
         // FIN ROL ADMIN
 
         // INICIO ROL ADMISON

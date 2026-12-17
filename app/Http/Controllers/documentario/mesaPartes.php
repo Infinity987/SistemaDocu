@@ -44,8 +44,16 @@ class mesaPartes extends Controller
 
             if (session('dependencia_id') == 5 || session('dependencia_id') == 4) {
                 $detalle_tramite = DB::connection('mysql_documentario')->table('detalle_tramite')->whereNotIn('iddetalle_tramite', [4, 5, 7, 8, 9, 10, 11, 12, 13, 14])->get();
-            } else {
+              $misProyectosPendientes = DB::connection('mysql_documentario')
+                ->table('proyecto_investigacion as pi')
+                ->join('alumno_proyecto as ap', 'pi.id_proyecto', '=', 'ap.id_proyecto')
+                ->where('ap.id_alumno', $usuario)
+                ->whereNull('pi.iddocumentos_vinculado') // Solo los que faltan vincular
+                ->select('pi.id_proyecto', 'pi.titulo_investigacion')
+                ->get();
+                } else {
                 $detalle_tramite = DB::connection('mysql_documentario')->table('detalle_tramite')->get();
+                $misProyectosPendientes = collect(); 
             }
             /// rol egresado en caso quiera hacer bavhiller o titulo
             $requisitos_tramite = DB::connection('mysql_documentario')
@@ -69,8 +77,9 @@ class mesaPartes extends Controller
             ])->values();
 
             // dd($requisitosJs);
+            // dd('Proyectos pendientes encontrados:', $misProyectosPendientes->toArray());
 
-            return view('mesaPartes.index', compact('dependencias', 'detalle_tramite', 'id_depen', 'rol', 'id_usuTrabajador', 'cont_est', 'requisitos_tramite', 'requisitosJs'));
+            return view('mesaPartes.index', compact('dependencias', 'detalle_tramite', 'id_depen', 'rol', 'id_usuTrabajador', 'cont_est', 'requisitos_tramite', 'requisitosJs','misProyectosPendientes'));
         } catch (\Throwable $th) {
             return view('mesaPartes.index', compact('dependencias'));
         }
@@ -866,6 +875,9 @@ class mesaPartes extends Controller
                 }
             }
 
+                        // ==========================================
+            // LÓGICA PARA ALUMNOS/EGRESADOS (Dependencias 4 y 5)
+            // ==========================================
             if (session('dependencia_id') == 4 || session('dependencia_id') == 5) {
                 $requisito = DB::connection('mysql_documentario')
                     ->table('requisitos_tramite')
@@ -873,17 +885,47 @@ class mesaPartes extends Controller
                     ->first();
 
                 if ($requisito) {
+                    // 1. Guardar la solicitud del trámite (Tu código original)
                     DB::connection('mysql_documentario')
                         ->table('solicitudes_tramite')
                         ->insert([
-                            'tramite_id'         => $requisito->tramite_id, // 1 = Bachiller, 2 = Título
+                            'tramite_id'         => $requisito->tramite_id,
                             'requisito_id'       => $requisito->id,
                             'id_user'            => Auth::user()->id,
                             'iddocumentos'       => $iddocumento,
-                            'oficina_emisora_id' => $requisito->oficina_emisora_id, // Ej: 9 = Admin, 10 = Secretaría
+                            'oficina_emisora_id' => $requisito->oficina_emisora_id,
                             'estado'             => 'pendiente',
                             'fecha_solicitud'    => now(),
                         ]);
+
+                    // 2. ✅ NUEVO: Vincular el documento al Proyecto de Investigación
+                    if ($request->filled('id_proyecto_vinculado')) {
+                        
+                        // ⚠️ IMPORTANTE: Cambia 'APROB_PROYECTO' por el código real 
+                        // que tenga este requisito en tu tabla requisitos_tramite (ej: 'e', '5', etc.)
+                        if ($requisito->codigo_requisito === 'APROB_PROYECTO') {
+                            
+                            $usuario = Auth::user();
+                            
+                            // Doble verificación de seguridad: que el proyecto pertenezca a este alumno
+                            $perteneceAlAlumno = DB::connection('mysql_documentario')
+                                ->table('alumno_proyecto')
+                                ->where('id_proyecto', $request->id_proyecto_vinculado)
+                                ->where('id_alumno', $usuario->dni) // Ajusta 'dni' si tu campo de usuario se llama diferente
+                                ->where('estado_alumno', 1)
+                                ->exists();
+
+                            if ($perteneceAlAlumno) {
+                                // Actualizamos la tabla proyecto_investigacion con el ID del documento recién creado
+                                DB::connection('mysql_documentario')
+                                    ->table('proyecto_investigacion')
+                                    ->where('id_proyecto', $request->id_proyecto_vinculado)
+                                    ->update([
+                                        'iddocumentos_vinculado' => $iddocumento
+                                    ]);
+                            }
+                        }
+                    }
                 }
             }
             ////////////////////////////// fin en caso envia a docentes

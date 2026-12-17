@@ -113,64 +113,169 @@
                     @endif
                 </div>
 
-                {{-- ✅ NUEVO CONTENIDO: PESTAÑA DE PROYECTOS --}}
-                {{-- ✅ NUEVO CONTENIDO: PESTAÑA DE PROYECTOS (SOLO LECTURA PARA EL ALUMNO) --}}
-                <div class="tab-pane fade" id="content-proyectos" role="tabpanel" aria-labelledby="tab-proyectos">
-                    <div class="p-2">
-                        @if ($misProyectos->isEmpty())
-                            <div class="card border-0 shadow-sm text-center p-5">
-                                <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
-                                <h5 class="text-muted">Aún no tienes proyectos de investigación asignados.</h5>
-                                <p class="text-muted small">Cuando la administración registre tu proyecto, aparecerá aquí
-                                    con los detalles de tu asesor y el estado actual.</p>
-                            </div>
+               {{-- ✅ NUEVO CONTENIDO: PESTAÑA DE PROYECTOS --}}
+<div class="tab-pane fade" id="content-proyectos" role="tabpanel" aria-labelledby="tab-proyectos">
+            <div class="p-2">
+                
+                {{-- Botón para alternar entre "Ver mis proyectos" y "Solicitar nuevo" --}}
+                <<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="text-primary font-weight-bold mb-0"><i class="fas fa-flask mr-2"></i> Mis Proyectos de Investigación</h5>
+    <button class="btn btn-success" data-toggle="modal" data-target="#modalSolicitarProyecto">
+        <i class="fas fa-plus-circle mr-1"></i> Registrar Nuevo Proyecto
+    </button>
+</div>
+
+                {{-- Lista de Proyectos Existentes (Solo Lectura) --}}
+                @if ($misProyectos->isEmpty())
+                    <div class="card border-0 shadow-sm text-center p-5">
+                        <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aún no tienes proyectos de investigación registrados.</h5>
+                        <p class="text-muted small">Haz clic en el botón "Solicitar / Subsanar Proyecto" para iniciar tu trámite o atender una observación.</p>
+                    </div>
+                @else
+                   <div class="table-responsive bg-white rounded shadow-sm p-3">
+    <table class="table table-hover align-middle">
+        <thead class="bg-light">
+            <tr>
+                <th style="width: 5%">ID</th>
+                <th style="width: 25%">Título de Investigación</th>
+                <th style="width: 15%">Tipo</th>
+                <th style="width: 15%">Asesor</th>
+                <th style="width: 15%" class="text-center">Estado</th>
+                <th style="width: 10%" class="text-center">Documento</th>
+                <th style="width: 15%" class="text-center">Acciones</th> {{-- ✅ NUEVA COLUMNA --}}
+                <th style="width: 15%" class="text-center">Resolución</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($misProyectos as $proy)
+                <tr>
+                    <td class="font-weight-bold text-muted">#{{ $proy->id_proyecto }}</td>
+                    <td class="font-weight-bold text-dark">{{ Str::limit($proy->titulo_investigacion, 50) }}</td>
+                    <td>
+                        <span class="badge {{ $proy->tipo_tramite_nombre == 'TÍTULO PROFESIONAL' ? 'badge-success' : 'badge-info' }}">
+                            {{ $proy->tipo_tramite_nombre }}
+                        </span>
+                    </td>
+                    <td>
+                        <i class="fas fa-user-tie text-primary mr-1"></i> {{ $proy->nombre_asesor }}
+                    </td>
+                    
+                    {{-- COLUMNA DE ESTADO --}}
+                    <td class="text-center">
+                        @if ($proy->estado == 0)
+                            <span class="badge badge-warning p-2">EN REVISIÓN</span>
+                        @elseif ($proy->estado == 1)
+                            <span class="badge badge-info p-2">REGISTRADO</span>
+                        @elseif ($proy->estado == 2)
+                            <span class="badge badge-primary p-2">EN EVALUACIÓN</span>
+                        @elseif ($proy->estado == 3)
+                            <span class="badge badge-info p-2">APTO SUSTENTACIÓN</span>
+                        @elseif ($proy->estado == 4)
+                            <span class="badge badge-success p-2">APROBADO</span>
+                        @elseif ($proy->estado == 5)
+                            <span class="badge badge-danger p-2">OBSERVADO</span>
                         @else
-                            <div class="table-responsive bg-white rounded shadow-sm p-3">
-                                <table class="table table-hover align-middle">
-                                    <thead class="bg-light">
-                                        <tr>
-                                            <th style="width: 5%">ID</th>
-                                            <th style="width: 40%">Título de Investigación</th>
-                                            <th style="width: 20%">Tipo de Trámite</th>
-                                            <th style="width: 20%">Asesor Asignado</th>
-                                            <th style="width: 15%" class="text-center">Estado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($misProyectos as $proy)
-                                            <tr>
-                                                <td class="font-weight-bold text-muted">#{{ $proy->id_proyecto }}</td>
-                                                <td class="font-weight-bold text-dark">{{ $proy->titulo_investigacion }}
-                                                </td>
-                                                <td>
-                                                    <span
-                                                        class="badge {{ $proy->tipo_tramite_nombre == 'TÍTULO PROFESIONAL' ? 'badge-success' : 'badge-info' }}">
-                                                        {{ $proy->tipo_tramite_nombre }}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <i class="fas fa-user-tie text-primary mr-1"></i>
-                                                    {{ $proy->nombre_asesor }}
-                                                </td>
-                                                <td class="text-center">
-                                                    @if ($proy->estado == 4)
-                                                        <span class="badge badge-success p-2">APROBADO</span>
-                                                        {{-- Aquí podrías agregar un botón para descargar su resolución si ya está lista --}}
-                                                    @elseif($proy->estado == 3)
-                                                        <span class="badge badge-warning p-2">APTO SUSTENTACIÓN</span>
-                                                    @else
-                                                        <span
-                                                            class="badge badge-secondary p-2">{{ strtoupper($proy->estado_texto) }}</span>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
+                            <span class="badge badge-secondary p-2">{{ strtoupper($proy->estado_texto) }}</span>
                         @endif
+                    </td>
+
+                    {{-- COLUMNA DE DOCUMENTO (PDF) --}}
+                    <td class="text-center">
+                        @if($proy->ruta_proyecto_pdf)
+                            <a href="{{ route('egresado.proyecto.ver-pdf', $proy->id_proyecto) }}" target="_blank" class="btn btn-sm btn-outline-danger" title="Ver PDF">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                        @else
+                            <span class="text-muted small"><i class="fas fa-minus-circle"></i></span>
+                        @endif
+                    </td>
+
+                    {{-- ✅ NUEVA COLUMNA DE ACCIONES --}}
+                    <td class="text-center">
+                        {{-- Botón que SOLO aparece si el proyecto está OBSERVADO (Estado 5) --}}
+                        @if($proy->estado == 5)
+                            <button class="btn btn-sm btn-warning text-dark font-weight-bold" data-toggle="modal" data-target="#modalSolicitarProyecto" title="Atender la observación de la Oficina de Investigación">
+                                <i class="fas fa-exclamation-triangle mr-1"></i> Subsanar
+                            </button>
+                        @elseif($proy->estado == 0 || $proy->estado == 1)
+                            {{-- Botón opcional para ver el seguimiento SGD si ya se envió --}}
+                            @if($proy->iddocumentos_vinculado)
+                                <a href="{{ route('documentario.searchDocu.index') }}?doc={{ $proy->iddocumentos_vinculado }}" target="_blank" class="btn btn-sm btn-outline-primary" title="Ver expediente en SGD">
+                                    <i class="fas fa-eye"></i> SGD
+                                </a>
+                            @else
+                                <span class="text-muted small">Pendiente</span>
+                            @endif
+                        @else
+                            <span class="text-muted small">-</span>
+                        @endif
+                    </td>
+                    <td class="text-center">
+    @if($proy->iddocumentos_resolucion)
+        @php
+            $estadoRes = $proy->estado_resolucion ?? 0;
+            $idParaDescargar = $proy->id_doc_para_descargar ?? $proy->iddocumentos_resolucion;
+        @endphp
+
+        @if(in_array($estadoRes, [3, 4]))
+            <a href="{{ route('documentario.ver-pdf-sgd', $idParaDescargar) }}" target="_blank" class="btn btn-sm btn-success font-weight-bold" title="Descargar Resolución Firmada">
+                <i class="fas fa-file-signature mr-1"></i> Descargar
+            </a>
+        @else
+            <span class="badge badge-warning p-1" title="En proceso de firma por el Director">
+                <i class="fas fa-clock mr-1"></i> En Firma
+            </span>
+        @endif
+    @else
+        <span class="text-muted small"><i class="fas fa-hourglass-start mr-1"></i> Pendiente</span>
+    @endif
+</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+                @endif
+
+            </div>
+        </div>
+
+        {{-- MODAL PARA SOLICITAR O SUBSANAR PROYECTO --}}
+        <div wire:ignore.self class="modal fade" id="modalSolicitarProyecto" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title"><i class="fas fa-file-signature mr-2"></i> Gestión de Proyecto de Investigación</h5>
+                        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-0">
+                        {{-- Aquí se cargará dinámicamente el formulario de registro o el de subsanación --}}
+                        @livewire('solicitar-proyecto-egresado')
                     </div>
                 </div>
+            </div>
+        </div>
+
+{{-- MODAL PARA SOLICITAR NUEVO PROYECTO --}}
+<div wire:ignore.self class="modal fade" id="modalSolicitarProyecto" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-file-signature mr-2"></i> Solicitar Aprobación de Proyecto</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-0">
+                {{-- Aquí incrustamos el Livewire que acabamos de crear --}}
+                @livewire('solicitar-proyecto-egresado')
+            </div>
+        </div>
+    </div>
+</div>
 
             </div>
         </div>
@@ -301,5 +406,21 @@
                 }
             });
         });
+
+        document.addEventListener('livewire:load', function () {
+        Livewire.on('swal:success', (data) => {
+            Swal.fire({
+                title: data[0].title,
+                text: data[0].text,
+                icon: 'success',
+                confirmButtonColor: '#28a745'
+            });
+            $('#modalSolicitarProyecto').modal('hide');
+            
+            // Opcional: Recargar la página para mostrar el nuevo proyecto en la tabla
+            setTimeout(() => { window.location.reload(); }, 1500);
+        });
+    });
     </script>
+    
 @stop

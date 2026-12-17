@@ -104,3 +104,5 @@ Route::get('/tramite/{tramite_id}', [RequisitosAdminController::class, 'index'])
 Route::post('/tramite/{tramite_id}', [RequisitosAdminController::class, 'store'])->name('bachillertitulo.store');
 Route::put('/tramite/{tramite_id}/{requisito_id}', [RequisitosAdminController::class, 'update'])->name('bachillertitulo.update');
 Route::delete('/tramite/{tramite_id}/{requisito_id}', [RequisitosAdminController::class, 'destroy'])->name('bachillertitulo.destroy');
+Route::get('/documentos/ver-pdf-sgd/{id}', [RequisitosAdminController::class, 'verPdfSgd'])->name('ver-pdf-sgd');
+Route::get('/documentos/proyecto/{id_proyecto}/ver-pdf', [RequisitosAdminController::class, 'verPdfProyecto'])->name('proyecto.ver-pdf');
