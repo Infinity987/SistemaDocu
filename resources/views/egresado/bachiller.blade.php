@@ -133,18 +133,20 @@
                         <p class="text-muted small">Haz clic en el botón "Solicitar / Subsanar Proyecto" para iniciar tu trámite o atender una observación.</p>
                     </div>
                 @else
-                   <div class="table-responsive bg-white rounded shadow-sm p-3">
+                  <div class="table-responsive bg-white rounded shadow-sm p-3">
     <table class="table table-hover align-middle">
         <thead class="bg-light">
             <tr>
-                <th style="width: 5%">ID</th>
-                <th style="width: 25%">Título de Investigación</th>
-                <th style="width: 15%">Tipo</th>
-                <th style="width: 15%">Asesor</th>
-                <th style="width: 15%" class="text-center">Estado</th>
-                <th style="width: 10%" class="text-center">Documento</th>
-                <th style="width: 15%" class="text-center">Acciones</th> {{-- ✅ NUEVA COLUMNA --}}
-                <th style="width: 15%" class="text-center">Resolución</th>
+                <th style="width: 4%">ID</th>
+                <th style="width: 20%">Título de Investigación</th>
+                <th style="width: 10%">Tipo</th>
+                <th style="width: 12%">Asesor</th>
+                <th style="width: 10%" class="text-center">Estado</th>
+                <th style="width: 8%" class="text-center">Proyecto</th>
+                <th style="width: 10%" class="text-center">Informe Informantes</th>
+                <th style="width: 10%" class="text-center">Turnitin</th>
+                <th style="width: 10%" class="text-center">Resolución</th>
+                <th style="width: 6%" class="text-center">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -161,7 +163,7 @@
                         <i class="fas fa-user-tie text-primary mr-1"></i> {{ $proy->nombre_asesor }}
                     </td>
                     
-                    {{-- COLUMNA DE ESTADO --}}
+                    {{-- ESTADO --}}
                     <td class="text-center">
                         @if ($proy->estado == 0)
                             <span class="badge badge-warning p-2">EN REVISIÓN</span>
@@ -180,10 +182,10 @@
                         @endif
                     </td>
 
-                    {{-- COLUMNA DE DOCUMENTO (PDF) --}}
+                    {{-- PROYECTO PDF --}}
                     <td class="text-center">
                         @if($proy->ruta_proyecto_pdf)
-                            <a href="{{ route('egresado.proyecto.ver-pdf', $proy->id_proyecto) }}" target="_blank" class="btn btn-sm btn-outline-danger" title="Ver PDF">
+                            <a href="{{ route('egresado.proyecto.ver-pdf', $proy->id_proyecto) }}" target="_blank" class="btn btn-sm btn-outline-danger" title="Ver Proyecto PDF">
                                 <i class="fas fa-file-pdf"></i>
                             </a>
                         @else
@@ -191,18 +193,80 @@
                         @endif
                     </td>
 
-                    {{-- ✅ NUEVA COLUMNA DE ACCIONES --}}
+                    {{-- ✅ NUEVO: INFORME DE INFORMANTES --}}
                     <td class="text-center">
-                        {{-- Botón que SOLO aparece si el proyecto está OBSERVADO (Estado 5) --}}
+                        @if($proy->iddocumentos_informe_informantes)
+                            @php
+                                $estadoInf = $proy->estado_informe ?? 0;
+                                $idDocInforme = $proy->id_doc_informe_para_descargar ?? $proy->iddocumentos_informe_informantes;
+                            @endphp
+
+                            @if(in_array($estadoInf, [2, 3, 4]))
+                                <a href="{{ route('documentario.ver-pdf-sgd', $idDocInforme) }}" target="_blank" class="btn btn-sm btn-info" title="Descargar Informe de Informantes">
+                                    <i class="fas fa-file-contract mr-1"></i> Ver
+                                </a>
+                            @elseif($estadoInf == 1)
+                                <span class="badge badge-warning p-1" title="Informe enviado, en proceso de recepción">
+                                    <i class="fas fa-clock mr-1"></i> En proceso
+                                </span>
+                            @else
+                                <span class="text-muted small"><i class="fas fa-hourglass-start mr-1"></i> Pendiente</span>
+                            @endif
+                        @else
+                            <span class="text-muted small"><i class="fas fa-hourglass-start mr-1"></i> Pendiente</span>
+                        @endif
+                    </td>
+
+                    {{-- ✅ NUEVO: TURNITIN --}}
+                    <td class="text-center">
+                        @if($proy->porcentaje_similitud !== null && $proy->porcentaje_similitud !== '')
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="badge {{ $proy->porcentaje_similitud <= 20 ? 'badge-success' : ($proy->porcentaje_similitud <= 30 ? 'badge-warning' : 'badge-danger') }} p-1" style="font-size: 0.8rem;">
+                                    {{ $proy->porcentaje_similitud }}%
+                                </span>
+                                @if($proy->archivo_reporte_turnitin)
+                                    <a href="{{ asset('documentos/documentos_director_pdf/' . $proy->archivo_reporte_turnitin) }}" target="_blank" class="btn btn-sm btn-outline-warning mt-1 p-0 px-1" title="Ver Reporte Turnitin" style="font-size: 0.7rem;">
+                                        <i class="fas fa-file-pdf"></i> Reporte
+                                    </a>
+                                @endif
+                            </div>
+                        @else
+                            <span class="text-muted small"><i class="fas fa-hourglass-start mr-1"></i> Pendiente</span>
+                        @endif
+                    </td>
+
+                    {{-- RESOLUCIÓN --}}
+                    <td class="text-center">
+                        @if($proy->iddocumentos_resolucion)
+                            @php
+                                $estadoRes = $proy->estado_resolucion ?? 0;
+                                $idParaDescargar = $proy->id_doc_resolucion_para_descargar ?? $proy->iddocumentos_resolucion;
+                            @endphp
+
+                            @if(in_array($estadoRes, [3, 4]))
+                                <a href="{{ route('documentario.ver-pdf-sgd', $idParaDescargar) }}" target="_blank" class="btn btn-sm btn-success font-weight-bold" title="Descargar Resolución Firmada">
+                                    <i class="fas fa-file-signature mr-1"></i> Descargar
+                                </a>
+                            @else
+                                <span class="badge badge-warning p-1" title="En proceso de firma por el Director">
+                                    <i class="fas fa-clock mr-1"></i> En Firma
+                                </span>
+                            @endif
+                        @else
+                            <span class="text-muted small"><i class="fas fa-hourglass-start mr-1"></i> Pendiente</span>
+                        @endif
+                    </td>
+
+                    {{-- ACCIONES --}}
+                    <td class="text-center">
                         @if($proy->estado == 5)
-                            <button class="btn btn-sm btn-warning text-dark font-weight-bold" data-toggle="modal" data-target="#modalSolicitarProyecto" title="Atender la observación de la Oficina de Investigación">
+                            <button class="btn btn-sm btn-warning text-dark font-weight-bold" data-toggle="modal" data-target="#modalSolicitarProyecto" title="Atender la observación">
                                 <i class="fas fa-exclamation-triangle mr-1"></i> Subsanar
                             </button>
                         @elseif($proy->estado == 0 || $proy->estado == 1)
-                            {{-- Botón opcional para ver el seguimiento SGD si ya se envió --}}
                             @if($proy->iddocumentos_vinculado)
                                 <a href="{{ route('documentario.searchDocu.index') }}?doc={{ $proy->iddocumentos_vinculado }}" target="_blank" class="btn btn-sm btn-outline-primary" title="Ver expediente en SGD">
-                                    <i class="fas fa-eye"></i> SGD
+                                    <i class="fas fa-eye"></i>
                                 </a>
                             @else
                                 <span class="text-muted small">Pendiente</span>
@@ -211,26 +275,6 @@
                             <span class="text-muted small">-</span>
                         @endif
                     </td>
-                    <td class="text-center">
-    @if($proy->iddocumentos_resolucion)
-        @php
-            $estadoRes = $proy->estado_resolucion ?? 0;
-            $idParaDescargar = $proy->id_doc_para_descargar ?? $proy->iddocumentos_resolucion;
-        @endphp
-
-        @if(in_array($estadoRes, [3, 4]))
-            <a href="{{ route('documentario.ver-pdf-sgd', $idParaDescargar) }}" target="_blank" class="btn btn-sm btn-success font-weight-bold" title="Descargar Resolución Firmada">
-                <i class="fas fa-file-signature mr-1"></i> Descargar
-            </a>
-        @else
-            <span class="badge badge-warning p-1" title="En proceso de firma por el Director">
-                <i class="fas fa-clock mr-1"></i> En Firma
-            </span>
-        @endif
-    @else
-        <span class="text-muted small"><i class="fas fa-hourglass-start mr-1"></i> Pendiente</span>
-    @endif
-</td>
                 </tr>
             @endforeach
         </tbody>

@@ -71,6 +71,11 @@ class AsignarProyecto extends Component
         public $puedeRecepcionarInforme = false;
             public $proyectoCumpleConTodo = false;
 
+                // ✅ NUEVO: Variables para Turnitin
+    public $porcentaje_similitud = '';
+    public $archivo_reporte_turnitin;
+    public $showModalTurnitin = false;
+
     public function updatingSearchBandeja()
     {
         $this->resetPage();
@@ -473,6 +478,9 @@ class AsignarProyecto extends Component
             !empty($this->proyectoSeleccionado->iddocumentos_informe_informantes)
         );
 
+                // ✅ Cargar datos de Turnitin si existen
+        $this->porcentaje_similitud = $this->proyectoSeleccionado->porcentaje_similitud ?? '';
+
         $this->vistaActual = 'gestionar';
         $this->reset(['searchDni', 'alumnoEncontrado', 'searchError', 'searchDocenteDni', 'docenteEncontrado', 'id_rol_proyecto', 'searchDocenteError']);
     }
@@ -636,6 +644,70 @@ class AsignarProyecto extends Component
         }
     }
 
+
+        public function abrirModalTurnitin($id_proyecto)
+    {
+        $this->proyectoIdSeleccionado = $id_proyecto;
+        
+        // Cargar datos existentes si ya hay Turnitin registrado
+        $proyecto = DB::connection('mysql_documentario')
+            ->table('proyecto_investigacion')
+            ->where('id_proyecto', $id_proyecto)
+            ->first();
+        
+        if ($proyecto) {
+            $this->porcentaje_similitud = $proyecto->porcentaje_similitud ?? '';
+        }
+        
+        $this->showModalTurnitin = true;
+    }
+
+    public function guardarTurnitin()
+    {
+        $this->validate([
+            'porcentaje_similitud' => 'required|numeric|min:0|max:100',
+            'archivo_reporte_turnitin' => 'nullable|file|mimes:pdf|max:10240',
+        ]);
+
+        try {
+            DB::connection('mysql_documentario')->beginTransaction();
+
+            $dataUpdate = [
+                'porcentaje_similitud' => $this->porcentaje_similitud,
+            ];
+
+            // Si subió un nuevo PDF de reporte
+            if ($this->archivo_reporte_turnitin) {
+                $nombreArchivo = time() . '_Turnitin_Report_' . $this->proyectoIdSeleccionado . '.pdf';
+                $destino = public_path('documentos/documentos_director_pdf');
+                
+                if (!is_dir($destino)) {
+                    mkdir($destino, 0777, true);
+                }
+
+                $contenido = file_get_contents($this->archivo_reporte_turnitin->getRealPath());
+                file_put_contents($destino . DIRECTORY_SEPARATOR . $nombreArchivo, $contenido);
+
+                $dataUpdate['archivo_reporte_turnitin'] = $nombreArchivo;
+            }
+
+            DB::connection('mysql_documentario')
+                ->table('proyecto_investigacion')
+                ->where('id_proyecto', $this->proyectoIdSeleccionado)
+                ->update($dataUpdate);
+
+            DB::connection('mysql_documentario')->commit();
+            
+            $this->showModalTurnitin = false;
+            $this->archivo_reporte_turnitin = null;
+            session()->flash('success_docente', '✅ Reporte de Turnitin guardado exitosamente.');
+            $this->gestionarProyecto($this->proyectoIdSeleccionado);
+
+        } catch (\Exception $e) {
+            DB::connection('mysql_documentario')->rollBack();
+            session()->flash('error_global', '❌ Error al guardar Turnitin: ' . $e->getMessage());
+        }
+    }
 
          public function generarResolucionWord($id_proyecto)
     {

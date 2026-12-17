@@ -550,11 +550,63 @@
                                             </span>
                                         @endif
                                     </div>
+
+
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+
+
+                {{-- ✅ SECCIÓN DESTACADA: TURNTIN --}}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm {{ $proyectoSeleccionado->porcentaje_similitud ? 'border-success' : 'border-warning' }}" style="border-left: 5px solid {{ $proyectoSeleccionado->porcentaje_similitud ? '#28a745' : '#ffc107' }} !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h5 class="font-weight-bold text-dark mb-1">
+                            <i class="fas fa-shield-alt {{ $proyectoSeleccionado->porcentaje_similitud ? 'text-success' : 'text-warning' }} mr-2"></i>
+                            Reporte de Originalidad - Turnitin
+                        </h5>
+                        <p class="text-muted small mb-0">
+                            @if($proyectoSeleccionado->porcentaje_similitud)
+                                <strong class="text-success">Similitud detectada: {{ $proyectoSeleccionado->porcentaje_similitud }}%</strong>
+                                @if($proyectoSeleccionado->porcentaje_similitud <= 20)
+                                    <span class="badge badge-success ml-2">✅ Aceptable</span>
+                                @elseif($proyectoSeleccionado->porcentaje_similitud <= 30)
+                                    <span class="badge badge-warning ml-2">⚠️ Revisar</span>
+                                @else
+                                    <span class="badge badge-danger ml-2">❌ Alto porcentaje</span>
+                                @endif
+                            @else
+                                <span class="text-warning">⚠️ Pendiente de evaluación por la Oficina de Investigación</span>
+                            @endif
+                        </p>
+                    </div>
+                    <div class="mt-3 mt-md-0">
+                                                            {{-- ✅ BOTÓN PARA SUBIR TURNTIN --}}
+<button wire:click="abrirModalTurnitin({{ $proyectoSeleccionado->id_proyecto }})" class="btn btn-warning mr-2 mb-2">
+    <i class="fas fa-shield-alt mr-1"></i> 
+    @if($proyectoSeleccionado->porcentaje_similitud)
+        Subir/Actualizar Turnitin ({{ $proyectoSeleccionado->porcentaje_similitud }}%)
+    @else
+        Subir Reporte Turnitin
+    @endif
+</button>
+                        
+                        @if($proyectoSeleccionado->archivo_reporte_turnitin)
+                            <a href="{{ asset('documentos/documentos_director_pdf/' . $proyectoSeleccionado->archivo_reporte_turnitin) }}" target="_blank" class="btn btn-danger">
+                                <i class="fas fa-file-pdf mr-1"></i> Ver Reporte PDF
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
                
             </div>
@@ -662,6 +714,72 @@
             </div>
         </div>
     </div>
+
+    {{-- ========================================== --}}
+{{-- MODAL: SUBIR REPORTE TURNITIN --}}
+{{-- ========================================== --}}
+@if($showModalTurnitin)
+<div class="modal fade show d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title"><i class="fas fa-shield-alt mr-2"></i> Reporte de Turnitin - Verificación de Originalidad</h5>
+                <button type="button" class="close text-dark" wire:click="$set('showModalTurnitin', false)">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="alert alert-info small">
+                    <i class="fas fa-info-circle mr-1"></i> 
+                    <strong>Instrucciones:</strong> La Oficina de Investigación debe subir el reporte PDF de Turnitin y registrar el porcentaje de similitud obtenido. Este dato se compartirá automáticamente con los informantes y el panel de SUNEDU.
+                </div>
+
+                <form wire:submit.prevent="guardarTurnitin">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold">Porcentaje de Similitud (%) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="number" wire:model="porcentaje_similitud" class="form-control @error('porcentaje_similitud') is-invalid @enderror" min="0" max="100" step="0.01" placeholder="Ej: 18">
+                            <div class="input-group-append">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                        @error('porcentaje_similitud') <span class="text-danger small">{{ $message }}</span> @enderror
+                        <small class="text-muted">Según SUNEDU, el porcentaje debe ser menor al 25% para ser aceptado.</small>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold">Reporte de Turnitin (PDF)</label>
+                        <input type="file" wire:model="archivo_reporte_turnitin" accept="application/pdf" class="form-control @error('archivo_reporte_turnitin') is-invalid @enderror">
+                        @error('archivo_reporte_turnitin') <span class="text-danger small">{{ $message }}</span> @enderror
+                        
+                        @if($proyectoSeleccionado->archivo_reporte_turnitin)
+                            <div class="mt-2 p-2 bg-light rounded">
+                                <small class="text-muted">Reporte actual:</small>
+                                <a href="{{ asset('documentos/documentos_director_pdf/' . $proyectoSeleccionado->archivo_reporte_turnitin) }}" target="_blank" class="btn btn-sm btn-outline-primary ml-2">
+                                    <i class="fas fa-eye mr-1"></i> Ver Reporte Actual
+                                </a>
+                            </div>
+                        @endif
+
+                        <div wire:loading wire:target="archivo_reporte_turnitin" class="mt-2">
+                            <div class="progress"><div class="progress-bar progress-bar-striped progress-bar-animated bg-warning" style="width: 100%">Subiendo...</div></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-secondary" wire:click="$set('showModalTurnitin', false)">Cancelar</button>
+                <button type="button" wire:click="guardarTurnitin" class="btn btn-warning text-dark font-weight-bold" wire:loading.attr="disabled">
+                    <span wire:loading.remove><i class="fas fa-save mr-1"></i> Guardar Reporte Turnitin</span>
+                    <span wire:loading><i class="fas fa-spinner fa-spin mr-1"></i> Guardando...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 
     {{-- ✅ SCRIPTS TAMBIÉN DENTRO DEL <div> RAÍZ PRINCIPAL --}}
     @script

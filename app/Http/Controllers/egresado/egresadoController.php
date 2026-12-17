@@ -15,13 +15,11 @@ class egresadoController extends Controller
         return view('egresado.index');
     }
 
-    public function bachiller()
+      public function bachiller()
     {
-        // ⚠️ IMPORTANTE: Para que esto no falle, tu modelo App\Models\User
-        // debe tener: protected $connection = 'mysql'; (o el nombre de tu BD principal)
         $usuario = Auth::user();
 
-        // 1. Obtener todos los trámites activos (Bachiller y Título)
+        // 1. Obtener todos los trámites activos
         $tramites = DB::connection('mysql_documentario')
             ->table('tramites_academicos')
             ->where('activo', 1)
@@ -29,22 +27,19 @@ class egresadoController extends Controller
             ->get();
 
         foreach ($tramites as $tramite) {
-            // Requisitos del trámite
             $tramite->requisitos = DB::connection('mysql_documentario')
                 ->table('requisitos_tramite')
                 ->where('tramite_id', $tramite->id)
                 ->orderBy('orden')
                 ->get();
 
-            // ✅ NUEVO: Solicitudes del usuario para CADA requisito de este trámite
             $tramite->solicitudesPorRequisito = DB::connection('mysql_documentario')
                 ->table('solicitudes_tramite')
                 ->where('tramite_id', $tramite->id)
                 ->where('id_user', $usuario->id)
                 ->get()
-                ->keyBy('requisito_id'); // Indexa por requisito_id para acceso rápido
+                ->keyBy('requisito_id');
 
-            // Solicitud global (la más reciente) para mostrar estado general del trámite
             $tramite->solicitud = DB::connection('mysql_documentario')
                 ->table('solicitudes_tramite')
                 ->where('tramite_id', $tramite->id)
@@ -53,8 +48,7 @@ class egresadoController extends Controller
                 ->first();
         }
 
-        // 2. ✅ NUEVO: Obtener los proyectos de investigación del alumno logueado
-        // Asumimos que $usuario->dni coincide con el id_alumno en la tabla alumno_proyecto
+        // 2. ✅ ACTUALIZADO: Obtener proyectos con informe de informantes y Turnitin
         $misProyectos = DB::connection('mysql_documentario')
             ->table('proyecto_investigacion as pi')
             ->join('alumno_proyecto as ap', 'pi.id_proyecto', '=', 'ap.id_proyecto')
@@ -66,76 +60,104 @@ class egresadoController extends Controller
                 'pi.estado',
                 'pi.iddocumentos_vinculado',
                 'pi.ruta_proyecto_pdf',
-                'pi.iddocumentos_resolucion', // El ID del documento original que enviamos (ej: 12)
+                'pi.iddocumentos_resolucion',
+                'pi.iddocumentos_informe_informantes', // ✅ NUEVO
+                'pi.porcentaje_similitud',              // ✅ NUEVO: Turnitin
+                'pi.archivo_reporte_turnitin',          // ✅ NUEVO: PDF Turnitin
                 'tt.nombre_tramite as tipo_tramite_nombre'
             )
             ->orderBy('pi.id_proyecto', 'desc')
             ->get();
 
-            foreach ($misProyectos as $proyecto) {
-            $idDocOriginal = $proyecto->iddocumentos_resolucion;
-            $proyecto->id_doc_para_descargar = $idDocOriginal;
+        // 3. Enriquecer cada proyecto con Resolución, Informe e Informantes
+        foreach ($misProyectos as $proyecto) {
+            
+            // --- A. Lógica de la Resolución Directoral ---
+            $idDocOriginalRes = $proyecto->iddocumentos_resolucion;
+            $proyecto->id_doc_resolucion_para_descargar = $idDocOriginalRes;
             $proyecto->estado_resolucion = 0;
 
-            if ($idDocOriginal) {
-                // 1. Verificar estado del original
-                $movOriginal = DB::connection('mysql_documentario')
+            if ($idDocOriginalRes) {
+                $movOriginalRes = DB::connection('mysql_documentario')
                     ->table('movimiento')
-                    ->where('iddocumentos', $idDocOriginal)
+                    ->where('iddocumentos', $idDocOriginalRes)
                     ->orderBy('idmovimiento', 'desc')
                     ->first();
                 
-                if ($movOriginal) {
-                    $proyecto->estado_resolucion = $movOriginal->idestado;
+                if ($movOriginalRes) {
+                    $proyecto->estado_resolucion = $movOriginalRes->idestado;
                 }
 
-                // 2. Si está en 3 o 4, buscar el documento que lo referencia (el firmado por el Director)
                 if (in_array($proyecto->estado_resolucion, [3, 4])) {
-                    $docFirmado = DB::connection('mysql_documentario')
+                    $docFirmadoRes = DB::connection('mysql_documentario')
                         ->table('documentos')
-                        ->where('iddocumento_referencia', $idDocOriginal)
+                        ->where('iddocumento_referencia', $idDocOriginalRes)
                         ->orderBy('iddocumentos', 'desc')
                         ->first();
                     
-                    if ($docFirmado) {
-                        $proyecto->id_doc_para_descargar = $docFirmado->iddocumentos;
+                    if ($docFirmadoRes) {
+                        $proyecto->id_doc_resolucion_para_descargar = $docFirmadoRes->iddocumentos;
                     }
                 }
             }
+
+            // --- B. ✅ NUEVO: Lógica del Informe de Informantes ---
+            $idDocOriginalInforme = $proyecto->iddocumentos_informe_informantes;
+            $proyecto->id_doc_informe_para_descargar = $idDocOriginalInforme;
+            $proyecto->estado_informe = 0;
+
+            if ($idDocOriginalInforme) {
+                $movOriginalInforme = DB::connection('mysql_documentario')
+                    ->table('movimiento')
+                    ->where('iddocumentos', $idDocOriginalInforme)
+                    ->orderBy('idmovimiento', 'desc')
+                    ->first();
+                
+                if ($movOriginalInforme) {
+                    $proyecto->estado_informe = $movOriginalInforme->idestado;
+                }
+
+                // Si está recepcionado (2) o finalizado (3, 4), buscar el documento hijo
+                if (in_array($proyecto->estado_informe, [2, 3, 4])) {
+                    $docFirmadoInforme = DB::connection('mysql_documentario')
+                        ->table('documentos')
+                        ->where('iddocumento_referencia', $idDocOriginalInforme)
+                        ->orderBy('iddocumentos', 'desc')
+                        ->first();
+                    
+                    if ($docFirmadoInforme) {
+                        $proyecto->id_doc_informe_para_descargar = $docFirmadoInforme->iddocumentos;
+                    }
+                }
             }
 
-        // 3. Enriquecemos cada proyecto con el nombre de su asesor activo (CONSULTA EN DOS PASOS)
-        foreach ($misProyectos as $proyecto) {
-
-            // Paso A: Obtener solo el ID del docente asesor activo en este proyecto
+            // --- C. Nombre del Asesor ---
             $idDocenteAsesor = DB::connection('mysql_documentario')
                 ->table('autoridades_proyecto')
                 ->where('id_proyecto', $proyecto->id_proyecto)
-                ->where('id_rol_proyecto', 1) // 1 = Asesor
+                ->where('id_rol_proyecto', 1)
                 ->where('estado_asignado', 1)
                 ->value('id_docente');
 
             $proyecto->nombre_asesor = 'Por asignar';
-
-            // Paso B: Si existe un ID, buscamos su nombre en la base de datos correcta
             if ($idDocenteAsesor) {
-                $nombreAsesor = DB::connection('mysql_segunda') // <-- Usa la conexión donde esté tu tabla userprofile
+                $nombreAsesor = DB::connection('mysql_segunda')
                     ->table('userprofile')
                     ->where('id_users', $idDocenteAsesor)
                     ->value('nombre');
-
                 if ($nombreAsesor) {
                     $proyecto->nombre_asesor = trim($nombreAsesor);
                 }
             }
 
-            // Traducir estado a texto legible
+            // --- D. Traducir estado ---
             $proyecto->estado_texto = match ((int)$proyecto->estado) {
+                0 => 'Pendiente de Revisión',
                 1 => 'Registrado',
                 2 => 'En Evaluación',
                 3 => 'Apto para Sustentación',
                 4 => 'Aprobado',
-                   5 => 'Observado / Pendiente de Subsanación',
+                5 => 'Observado / Pendiente de Subsanación',
                 default => 'Desconocido'
             };
         }
