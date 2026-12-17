@@ -111,7 +111,6 @@
                 // $('#badgeAmarillo').text(e.cont_fechas[0].amarillo);
                 // $('#badgeRojo').text(e.cont_fechas[0].rojo);
                 if ($.fn.DataTable.isDataTable('#datatablesS')) {
-                    console.log('Recargando DataTable...');
                     $('#datatablesS').DataTable().ajax.reload(null, false);
                     // El 'false' es para que no se resetee la paginación al recargar
                 }
@@ -154,7 +153,7 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         // Redirigir a la bandeja de "Documentos Observados" o al detalle del documento
-                        // window.location.href = "/ruta-a-mis-observaciones";
+                        window.location.href = "observaciones-totales";
                     }
                 });
             };
@@ -164,37 +163,28 @@
                 // SOLO solicita unirse al canal individual
                 Echo.private('App.Models.User.' + userId)
                     .listen('.DocumentoRecibido', (e) => {
-                        console.log('Notificación personal recibida');
                         procesarNotificacion(e);
-                        console.log('indi 1');
                     });
 
 
 
                 Echo.private('App.Models.User.' + userId)
                     .listen('.noEditarDocumento', (e) => {
-                        console.log('aquii 111');
                         if ($.fn.DataTable.isDataTable('#datatablesSimple')) {
-                            console.log('Recargando DataTable...////');
                             $('#datatablesSimple').DataTable().ajax.reload(null, false);
                             // El 'false' es para que no se resetee la paginación al recargar
                         } else {
-                            console.log('Recargando DataTable...////22222');
                             procesarNotificacionNoEditar(e);
                         }
-                        console.log('indi 2');
                     });
 
                 Echo.private('App.Models.User.' + userId)
                     .listen('.editarDocumento', (e) => {
-                        console.log('Notificación de oficina recibida ------- d');
                         procesarNotificacion(e);
-                        console.log('indi 3');
                     });
 
                 Echo.private('App.Models.User.' + userId)
                     .listen('.observacionesRecibido', (e) => {
-                        console.log('Documento observado:', e);
                         procesarNotificacionesObservado(e);
                     });
 
@@ -204,7 +194,6 @@
                 // SOLO solicita unirse al canal por dependencia
                 Echo.private('dependencia.' + depenId)
                     .listen('.DocumentoRecibido', (e) => {
-                        console.log('Notificación de oficina recibida');
                         procesarNotificacion(e);
                     });
 
@@ -213,22 +202,14 @@
                         const documentoEnEdicionId = $('#current_document_id').val();
 
                         if (documentoEnEdicionId && String(e.iddocument) === String(documentoEnEdicionId)) {
-                            console.log('¡El documento actual fue recepcionado por otra dependencia!');
-                            // Verificamos si hay DataTable o ejecutamos directamente la alerta
-                            console.log('01');
                             if ($.fn.DataTable.isDataTable('#datatablesSimple')) {
-                                console.log('02');
                                 $('#datatablesSimple').DataTable().ajax.reload(null, false);
                                 $('#datatablesSimple_m').DataTable().ajax.reload(null, false);
 
                             } else {
                                 procesarNotificacionNoEditar(e);
-                                console.log('03');
                             }
                         } else {
-                            console.log('04');
-                            console.log('El evento es para otro documento. Ignorando alerta...');
-
                             // Opcional: Si estás en una lista (DataTable general) y quieres que se actualice la tabla
                             // sin bloquear al usuario que edita otro documento, puedes recargar el DataTable aquí:
                             if ($.fn.DataTable.isDataTable('#datatablesSimple')) {
@@ -243,13 +224,11 @@
                     });
                 Echo.private('dependencia.' + depenId)
                     .listen('.editarDocumento', (e) => {
-                        console.log('Notificación de oficina recibida -------');
                         procesarNotificacion(e);
                     });
 
                 Echo.private('dependencia.' + depenId)
                     .listen('.observacionesRecibido', (e) => {
-                        console.log('Documento observado:', e);
                         procesarNotificacionesObservado(e);
                     });
             }

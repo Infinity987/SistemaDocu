@@ -74,7 +74,19 @@ class bandeja extends Controller
                     COALESCE(
                         up3.nombre,
                         CONCAT_WS(" ", pos3.nombres_postulante, pos3.apellidos_pater_postulante, pos3.apellidos_mater_postulante)
-                    ) AS nombre_recep_docu
+                    ) AS nombre_recep_docu,
+                    (SELECT JSON_OBJECT(
+                            "estado", estado_resolucion,
+                            "descripcion", descripcion,
+                            "fecha_obs", DATE_FORMAT(fecha_observacion, "%d/%m/%Y %H:%i"),
+                            "fecha_res", IFNULL(DATE_FORMAT(fecha_resolucion, "%d/%m/%Y %H:%i"), "Pendiente"),
+                            "comentario", IFNULL(comentario_subsanacion, "Aún sin comentario de subsanación")
+                        )
+                        FROM observaciones_documentos
+                        WHERE iddocumentos = movimiento.iddocumentos
+                        AND idmovimiento = movimiento.idmovimiento
+                        AND (dependencia_observa_id = ? OR id_user_observa = ?)
+                        ORDER BY id DESC LIMIT 1) AS detalle_observacion
 
                 FROM movimiento
                 INNER JOIN documentos ON movimiento.iddocumentos = documentos.iddocumentos
@@ -105,96 +117,27 @@ class bandeja extends Controller
 
                 WHERE iddependencias_receptor = ? AND idestado = ?';
 
-        $q2 = 'SELECT
-                    u.dni,
-                    movimiento.idmovimiento AS movimient,
-                    movimiento.iddocumentos AS iddocument,
-                    iddependencias_emior,
-                    dependencias.nombre_dependencia AS nom_emiso,
-                    iddependencias_receptor,
-                    fecha_de_envio,
-                    fecha_de_recepcion,
-                    documentos.numero_de_exp AS num_exp,
-                    documentos.asunto AS asunt,
-                    documentos.folio AS foli,
-                    documentos.idtipo_documento AS tipo_docu,
-                    documentos.iddetalle_tramite AS deta_trami,
-                    detalle_tramite.nombre_detalle_tramite AS nom_deta_trami,
-                    documentos.recomendacion AS recomend,
-                    movimiento.idestado AS estado,
-                    documenpdf.nombre_del_documento AS nombrepdf,
-                    documenpdf.tipo_pdf AS tipo_pdf,
+        $depen_id = session('dependencia_id');
+        $user_id = auth()->id();
 
-
-                    -- Si encuentra el nombre en userprofile lo usa, si no, concatena los campos de postulante
-                    COALESCE(
-                        up.nombre,
-                        CONCAT_WS(" ", pos.nombres_postulante, pos.apellidos_pater_postulante, pos.apellidos_mater_postulante)
-                    ) AS nombre_doce,
-                    COALESCE(
-                        up2.nombre,
-                        CONCAT_WS(" ", pos2.nombres_postulante, pos2.apellidos_pater_postulante, pos2.apellidos_mater_postulante)
-                    ) AS nombre_receptor,
-                    COALESCE(
-                        up3.nombre,
-                        CONCAT_WS(" ", pos3.nombres_postulante, pos3.apellidos_pater_postulante, pos3.apellidos_mater_postulante)
-                    ) AS nombre_recep_docu
-
-                FROM movimiento
-                INNER JOIN documentos ON movimiento.iddocumentos = documentos.iddocumentos
-                LEFT JOIN documenpdf ON documentos.iddocumentos = documenpdf.iddocumentos
-                LEFT JOIN dependencias ON movimiento.iddependencias_emior = dependencias.iddependencias
-                LEFT JOIN detalle_tramite ON documentos.iddetalle_tramite = detalle_tramite.iddetalle_tramite
-
-                -- Camino 1: Docentes y Administrativos (SIA)
-                LEFT JOIN gamnielb_sia.userprofile up ON documentos.id_user = up.id_users
-
-                -- Camino 2: Postulantes (Admisión)
-                LEFT JOIN gamnielb_admision.users u ON documentos.id_user = u.id
-                LEFT JOIN gamnielb_admision.postulante pos ON u.dni = pos.idpostulante
-
-                -- Camino 1 PARA QUIEN: docentes/administrativos
-                LEFT JOIN gamnielb_sia.userprofile up2 ON movimiento.id_user_receptor = up2.id_users
-
-                -- Camino 2 PARA QUIEN: postulantes/alumnos/egresados
-                LEFT JOIN gamnielb_admision.users u2 ON movimiento.id_user_receptor = u2.id
-                LEFT JOIN gamnielb_admision.postulante pos2 ON u2.dni = pos2.idpostulante
-
-                -- Camino 1 QUIEN RECEPCIONO: docentes/administrativos
-                LEFT JOIN gamnielb_sia.userprofile up3 ON movimiento.id_user_recep_docu = up3.id_users
-
-                -- Camino 2 QUIEN RECEPCIONO: postulantes/alumnos/egresados
-                LEFT JOIN gamnielb_admision.users u3 ON movimiento.id_user_recep_docu = u3.id
-                LEFT JOIN gamnielb_admision.postulante pos3 ON u3.dni = pos3.idpostulante
-
-                WHERE iddependencias_receptor = ? AND idestado = ?';
-
-        if (session('dependencia_id') == 2 || session('dependencia_id') == 4 || session('dependencia_id') == 5) {
-            // dd(session('dependencia_id'));
-
-            $id_users = Auth::user()->id;
-            $depen = session('dependencia_id');
-            $rol = DB::connection('mysql_documentario')->table('dependencias')->where('iddependencias', $depen)->first();
-
+        if ($depen_id == 2 || $depen_id == 4 || $depen_id == 5) {
+            // Docentes, Alumnos, Egresados (Filtro individual como receptor)
             $qc1 = $q1 . ' AND movimiento.id_user_receptor = ? ORDER BY movimiento.fecha_de_envio ASC';
-            $qc2 = $q2 . ' AND movimiento.id_user_receptor = ? ORDER BY movimiento.fecha_de_recepcion ASC';
+            $qc2 = $q1 . ' AND movimiento.id_user_receptor = ? ORDER BY movimiento.fecha_de_recepcion ASC';
+            $bindings = [$depen_id, $user_id, $depen_id, $idtipo_estado, $user_id];
 
             if ($idtipo_estado == 1) {
-                $query = DB::connection('mysql_documentario')->select($qc1, [session('dependencia_id'), $idtipo_estado, Auth::user()->id]);
+                $query = DB::connection('mysql_documentario')->select($qc1, $bindings);
             } else {
-                $query = DB::connection('mysql_documentario')->select($qc2, [session('dependencia_id'), $idtipo_estado, Auth::user()->id]);
+                $query = DB::connection('mysql_documentario')->select($qc2, $bindings);
             }
-        }
-
-        if (session('dependencia_id') != 2 and session('dependencia_id') != 4 and session('dependencia_id') != 5) {
-            $usuario = Auth::user();
-            $depen = session('dependencia_id');
-            $rol = DB::connection('mysql_documentario')->table('dependencias')->where('iddependencias', $depen)->first();
+        } else {
+            $bindings = [$depen_id, $user_id, $depen_id, $idtipo_estado];
 
             if ($idtipo_estado == 1) {
-                $query = DB::connection('mysql_documentario')->select($q1 . ' ORDER BY movimiento.fecha_de_envio ASC', [session('dependencia_id'), $idtipo_estado]);
+                $query = DB::connection('mysql_documentario')->select($q1 . ' ORDER BY movimiento.fecha_de_envio ASC', $bindings);
             } else {
-                $query = DB::connection('mysql_documentario')->select($q2 . ' ORDER BY movimiento.fecha_de_recepcion ASC', [session('dependencia_id'), $idtipo_estado]);
+                $query = DB::connection('mysql_documentario')->select($q1 . ' ORDER BY movimiento.fecha_de_recepcion ASC', $bindings);
             }
         }
 
@@ -205,7 +148,6 @@ class bandeja extends Controller
                     $pdfs = [];
                     $currentId = $row->iddocument;
 
-                    // Rastreamos hacia atrás hasta 5 niveles (suficiente para cualquier flujo)
                     for ($i = 0; $i < 5; $i++) {
                         $doc = DB::connection('mysql_documentario')->table('documentos')
                             ->leftJoin('documenpdf', 'documentos.iddocumentos', '=', 'documenpdf.iddocumentos')
@@ -218,23 +160,40 @@ class bandeja extends Controller
                                 'exp'   => $doc->numero_de_exp ?? 'S/N',
                                 'file'  => $doc->nombre_del_documento,
                                 'label' => ($i === 0) ? 'Documento Actual' : 'Antecedente',
-                                'recomendacion' => $doc->recomendacion ?? 'Sin recomendaciones registradas para este paso.', // ✅ ¡AQUÍ ESTABA EL FALTANTE!
-                                'tipo_entrega'  => $doc->tipo_pdf ?? 1 // ✅ ¡Y AQUÍ TAMBIÉN!
-
+                                'recomendacion' => $doc->recomendacion ?? 'Sin recomendaciones registradas para este paso.',
+                                'tipo_entrega'  => $doc->tipo_pdf ?? 1
                             ];
                         }
 
-                        // Si no hay más referencias, rompemos el bucle
-                        if (!$doc || !$doc->iddocumento_referencia) {
-                            break;
-                        }
+                        if (!$doc || !$doc->iddocumento_referencia) break;
                         $currentId = $doc->iddocumento_referencia;
                     }
-
                     return json_encode($pdfs);
                 })
+                // ✅ NUEVA COLUMNA: HISTORIAL COMPLETO DE OBSERVACIONES
+                ->addColumn('historial_observaciones', function ($row) {
+                    // Buscamos TODAS las observaciones de este documento y movimiento, ordenadas de la más antigua a la más nueva
+                    $observaciones = DB::connection('mysql_documentario')->table('observaciones_documentos')
+                        ->where('iddocumentos', $row->iddocument)
+                        ->where('idmovimiento', $row->movimient)
+                        ->orderBy('id', 'asc')
+                        ->get(['estado_resolucion', 'descripcion', 'fecha_observacion', 'fecha_resolucion', 'comentario_subsanacion']);
+
+                    $historial = [];
+                    foreach ($observaciones as $obs) {
+                        $historial[] = [
+                            'estado'      => (int)$obs->estado_resolucion,
+                            'descripcion' => $obs->descripcion,
+                            'fecha_obs'   => $obs->fecha_observacion ? \Carbon\Carbon::parse($obs->fecha_observacion)->format('d/m/Y H:i') : 'N/A',
+                            'fecha_res'   => $obs->fecha_resolucion ? \Carbon\Carbon::parse($obs->fecha_resolucion)->format('d/m/Y H:i') : 'Pendiente',
+                            'comentario'  => $obs->comentario_subsanacion ?? 'Aún sin comentario de subsanación'
+                        ];
+                    }
+                    return json_encode($historial);
+                })
                 ->addColumn('btn', 'mesaPartes.butons_bandeja')
-                ->rawColumns(['btn', 'historial_pdfs']) // ✅ Agregamos la nueva columna aquí
+                // ✅ Agregamos 'historial_observaciones' a rawColumns
+                ->rawColumns(['btn', 'historial_pdfs', 'historial_observaciones'])
                 ->toJson();
         }
     }
@@ -273,6 +232,7 @@ class bandeja extends Controller
 
     public function registrarObservacion(Request $request)
     {
+        // dd($request);
         $request->validate([
             'iddocumentos' => 'required|integer',
             'idmovimiento' => 'required|integer',
@@ -300,6 +260,8 @@ class bandeja extends Controller
                     Log::warning("No se pudo determinar el usuario destino para la observación. DocID: {$request->iddocumentos}, DepID: {$dependenciaDestino}");
                 }
             }
+
+            // dd($id_user_destino);
 
             DB::connection('mysql_documentario')->table('observaciones_documentos')->insert([
                 'iddocumentos'           => $request->iddocumentos,

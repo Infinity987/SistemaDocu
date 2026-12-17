@@ -91,7 +91,7 @@ Route::post('/observacion/registrar', [bandeja::class, 'registrarObservacion'])-
 
 // Rutas de Observaciones
 
-Route::get('/', [ObservacionesController::class, 'index'])->name('observaciones.index');
+Route::get('/observaciones-totales', [ObservacionesController::class, 'index'])->name('observaciones.index');
 Route::get('/detalle/{id}', [ObservacionesController::class, 'detalle'])->name('observaciones.detalle');
 Route::post('/subsanar', [ObservacionesController::class, 'subsanar'])->name('observaciones.subsanar');
 
