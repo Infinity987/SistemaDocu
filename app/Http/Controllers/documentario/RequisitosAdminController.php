@@ -271,7 +271,7 @@ class RequisitosAdminController extends Controller
     // ✅ CORRECCIÓN: Buscar por 'iddocumentos', no por 'iddocumenpdf'
     $archivo = DB::connection('mysql_documentario')
         ->table('documenpdf')
-        ->where('iddocumentos', $id) /
+        ->where('iddocumentos', $id) 
         ->first();
     
     if (!$archivo) {
@@ -291,6 +291,7 @@ class RequisitosAdminController extends Controller
         'Content-Disposition' => 'inline; filename="' . $archivo->nombre_del_documento . '"'
     ]);
 }
+
 public function verPdfProyecto($id_proyecto)
 {
     // 1. Buscar el proyecto por su ID

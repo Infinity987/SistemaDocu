@@ -745,6 +745,12 @@ return [
             'icon' => 'fas fa-microscope',
             'can' => 'rol-investigacion',
         ],
+         [
+            'text' => 'REPORTE GRADOS Y TITULOS',
+            'route' => 'documentario.reportebachillertitulo.index',
+            'icon' => 'fas fa-microscope',
+            'can' => 'rol-investigacion',
+        ],
         // FIN TRAMITE DOCUMENTARIO
 
         ['header' => 'ALUMNO', 'can' => 'alumno.index',],

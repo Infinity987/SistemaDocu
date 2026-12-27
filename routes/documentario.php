@@ -19,7 +19,7 @@ use App\Http\Controllers\Admin\OficinaController;
 use App\Http\Controllers\ReporteUsuariosController;
 use App\Http\Controllers\documentario\ObservacionesController;
 use App\Http\Controllers\documentario\RequisitosAdminController;
-
+use App\Http\Controllers\documentario\reportesgradosytitulos;
 
 Route::resource('users', UserController::class)->names('admin.users');
 route::post('/admin/registerUser', [RegisterController::class, 'register'])->name('admin.registerUser');
@@ -106,3 +106,6 @@ Route::put('/tramite/{tramite_id}/{requisito_id}', [RequisitosAdminController::c
 Route::delete('/tramite/{tramite_id}/{requisito_id}', [RequisitosAdminController::class, 'destroy'])->name('bachillertitulo.destroy');
 Route::get('/documentos/ver-pdf-sgd/{id}', [RequisitosAdminController::class, 'verPdfSgd'])->name('ver-pdf-sgd');
 Route::get('/documentos/proyecto/{id_proyecto}/ver-pdf', [RequisitosAdminController::class, 'verPdfProyecto'])->name('proyecto.ver-pdf');
+
+//reporte de grados y titulos 
+Route::get('/reportegrados', [reportesgradosytitulos::class, 'index'])->name('reportebachillertitulo.index');
