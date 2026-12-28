@@ -10,20 +10,19 @@ class reportesgradosytitulos extends Controller
 {
     public function index() 
     {
-        // 1. TARJETAS KPI (Resumen General)
+        // 1. TARJETAS KPI
         $totalProyectos = DB::connection('mysql_documentario')->table('proyecto_investigacion')->count();
         $totalBachiller = DB::connection('mysql_documentario')->table('proyecto_investigacion')->where('tipo_tramite', 1)->count();
         $totalTitulo    = DB::connection('mysql_documentario')->table('proyecto_investigacion')->where('tipo_tramite', 2)->count();
         $totalAprobados = DB::connection('mysql_documentario')->table('proyecto_investigacion')->where('estado', 4)->count();
 
-        // 2. DATOS PARA GRÁFICO: Proyectos por Carrera
+        // 2. GRÁFICO: Proyectos por Carrera
         $conteoPorCarrera = DB::connection('mysql_documentario')
             ->table('proyecto_investigacion')
             ->select('id_carrera', DB::raw('count(id_proyecto) as total'))
             ->whereNotNull('id_carrera')
             ->groupBy('id_carrera')
-            ->get()
-            ->pluck('total', 'id_carrera');
+            ->get()->pluck('total', 'id_carrera');
 
         $carreras = DB::connection('mysql')->table('carreras')->get();
         $proyectosPorCarrera = collect();
@@ -37,9 +36,10 @@ class reportesgradosytitulos extends Controller
             }
         }
 
-        // 3. ✅ TABLA DETALLADA: Desglose por Asesor y Proyecto
-        
-        // Paso A: Obtener datos crudos desde mysql_documentario
+        // ✅ PRE-CARGAR CARRERAS EN UN MAPA (Para evitar consultas N+1 y unir datos fácilmente)
+        $carrerasMap = DB::connection('mysql')->table('carreras')->pluck('nombre_de_carrera', 'idcarreras');
+
+        // 3. TABLA DETALLADA: Desglose por Asesor y Proyecto
         $detalleProyectosRaw = DB::connection('mysql_documentario')
             ->table('autoridades_proyecto as ap')
             ->join('proyecto_investigacion as pi', 'ap.id_proyecto', '=', 'pi.id_proyecto')
@@ -52,6 +52,7 @@ class reportesgradosytitulos extends Controller
             ->where('ap.estado_asignado', 1)
             ->select(
                 'ap.id_docente',
+                'pi.id_carrera', // <-- AGREGADO: Necesario para saber la carrera
                 'pi.titulo_investigacion',
                 DB::raw("CASE WHEN pi.tipo_tramite = 1 THEN 'Bachiller' ELSE 'Título Profesional' END as tipo_grado"),
                 'lin.nombre as nombre_linea',
@@ -60,7 +61,6 @@ class reportesgradosytitulos extends Controller
             )
             ->get();
 
-        // Paso B: Enriquecer con el nombre del docente desde mysql_segunda
         $detalleProyectos = collect();
         foreach ($detalleProyectosRaw as $proy) {
             $nombreDocente = DB::connection('mysql_segunda')
@@ -69,7 +69,8 @@ class reportesgradosytitulos extends Controller
                 ->value('nombre');
             
             $detalleProyectos->push((object) [
-                'nombre_asesor' => $nombreDocente ? trim($nombreDocente) : 'Docente no identificado (ID: ' . $proy->id_docente . ')',
+                'nombre_asesor' => $nombreDocente ? trim($nombreDocente) : 'Docente no identificado',
+                'carrera' => $carrerasMap[$proy->id_carrera] ?? 'Sin carrera', // <-- AGREGADO
                 'titulo_investigacion' => $proy->titulo_investigacion,
                 'tipo_grado' => $proy->tipo_grado,
                 'nombre_linea' => $proy->nombre_linea ?? 'No especificada',
@@ -78,10 +79,8 @@ class reportesgradosytitulos extends Controller
             ]);
         }
         
-        // Ordenar la colección final por nombre del asesor
         $detalleProyectos = $detalleProyectos->sortBy('nombre_asesor')->values();
 
-        // ✅ Paso C: Agrupar los proyectos por asesor para la vista expandible (AHORA SÍ FUNCIONA)
         $docentesAgrupados = $detalleProyectos->groupBy('nombre_asesor')->map(function($proyectos, $nombre) {
             return [
                 'nombre' => $nombre,
@@ -92,14 +91,9 @@ class reportesgradosytitulos extends Controller
             ];
         })->values();
 
-        // ✅ ENVÍO DE VARIABLES (Solo enviamos docentesAgrupados, ya contiene todo lo necesario)
         return view('mesaPartes.tramitebachillertitulo.indexreportetramite', compact(
-            'totalProyectos', 
-            'totalBachiller', 
-            'totalTitulo', 
-            'totalAprobados',
-            'proyectosPorCarrera', 
-            'docentesAgrupados' 
+            'totalProyectos', 'totalBachiller', 'totalTitulo', 'totalAprobados',
+            'proyectosPorCarrera', 'docentesAgrupados'
         ));
     }
 }

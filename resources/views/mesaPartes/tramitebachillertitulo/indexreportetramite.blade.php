@@ -124,41 +124,59 @@
                 "pageLength": 10
             });
 
-            // 2. ✅ Lógica para expandir/contraer construyendo el HTML en JS
+                       // 2. ✅ Lógica para expandir/contraer con COLORES y CARRERA
             $('#tablaDetallada tbody').on('click', 'button.btn-detalle', function () {
                 var tr = $(this).closest('tr');
                 var row = table.row(tr);
                 var icon = $(this).find('i');
 
                 if (row.child.isShown()) {
-                    // Si está abierto, lo cerramos
                     row.child.hide();
                     tr.removeClass('shown');
                     icon.removeClass('fa-minus').addClass('fa-plus');
                 } else {
-                    // Leemos el array de proyectos desde el atributo data-proyectos
                     var proyectos = tr.data('proyectos');
                     
-                    // Construimos el HTML dinámicamente (evita problemas de escapado de Blade)
                     var detailHtml = '<div class="p-2"><h6 class="text-muted mb-2"><i class="fas fa-folder-open mr-1"></i> Proyectos asignados:</h6><ul class="list-group list-group-flush">';
                     
                     proyectos.forEach(function(proy) {
-                        var sublinea = proy.nombre_sublinea ? ' | Sublínea: ' + proy.nombre_sublinea : '';
-                        detailHtml += '<li class="list-group-item bg-transparent border-0 pl-0">';
-                        detailHtml += '<strong>' + proy.titulo_investigacion + '</strong><br>';
-                        detailHtml += '<small class="text-muted"><span class="badge badge-secondary">' + proy.tipo_grado + '</span> 📌 Línea: ' + proy.nombre_linea + sublinea + '</small>';
+                        // Definir colores según el tipo de grado
+                        var tipoBadge = proy.tipo_grado === 'Bachiller' ? 'badge-success' : 'badge-warning';
+                        
+                        // Sublínea solo si existe y no es "No especificada"
+                        var sublineaHtml = (proy.nombre_sublinea && proy.nombre_sublinea !== 'No especificada') 
+                            ? '<span class="badge badge-light text-dark border mr-1 mb-1"><i class="fas fa-tag mr-1"></i>' + proy.nombre_sublinea + '</span>' 
+                            : '';
+                        
+                        detailHtml += '<li class="list-group-item bg-transparent border-0 pl-0 mb-3">';
+                        detailHtml += '<div class="font-weight-bold text-dark mb-2">' + proy.titulo_investigacion + '</div>';
+                        detailHtml += '<div class="d-flex flex-wrap">';
+                        
+                        // 🟢/🟡 1. Tipo de Grado
+                        detailHtml += '<span class="badge ' + tipoBadge + ' mr-2 mb-1"><i class="fas fa-award mr-1"></i>' + proy.tipo_grado + '</span>';
+                        
+                        // 🔵 2. Carrera
+                        detailHtml += '<span class="badge badge-primary mr-2 mb-1"><i class="fas fa-university mr-1"></i>' + proy.carrera + '</span>';
+                        
+                        // 🔷 3. Línea de Investigación
+                        detailHtml += '<span class="badge badge-info mr-2 mb-1"><i class="fas fa-layer-group mr-1"></i>' + proy.nombre_linea + '</span>';
+                        
+                        // ⚪ 4. Sublínea (si existe)
+                        if (sublineaHtml) {
+                            detailHtml += sublineaHtml;
+                        }
+                        
+                        detailHtml += '</div>'; // Cierra d-flex
                         detailHtml += '</li>';
                     });
                     
                     detailHtml += '</ul></div>';
                     
-                    // Inyectamos el HTML generado
                     row.child(detailHtml).show();
                     tr.addClass('shown');
                     icon.removeClass('fa-plus').addClass('fa-minus');
                 }
             });
-
             // 3. Gráfico de Barras: Por Carrera
             const ctxCarrera = document.getElementById('chartCarrera').getContext('2d');
             new Chart(ctxCarrera, {
