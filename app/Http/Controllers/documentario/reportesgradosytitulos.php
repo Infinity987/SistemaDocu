@@ -38,7 +38,6 @@ class reportesgradosytitulos extends Controller
 
         // ✅ PRE-CARGAR CARRERAS EN UN MAPA (Para evitar consultas N+1 y unir datos fácilmente)
         $carrerasMap = DB::connection('mysql')->table('carreras')->pluck('nombre_de_carrera', 'idcarreras');
-
         // 3. TABLA DETALLADA: Desglose por Asesor y Proyecto
         $detalleProyectosRaw = DB::connection('mysql_documentario')
             ->table('autoridades_proyecto as ap')
@@ -51,9 +50,12 @@ class reportesgradosytitulos extends Controller
             ->where('ap.id_rol_proyecto', 1)
             ->where('ap.estado_asignado', 1)
             ->select(
+                'pi.id_proyecto',
                 'ap.id_docente',
-                'pi.id_carrera', // <-- AGREGADO: Necesario para saber la carrera
+                'pi.id_carrera',
                 'pi.titulo_investigacion',
+                'pi.iddocumentos_resolucion', // ✅ NUEVO: Para saber si tiene resolución
+                'pi.porcentaje_similitud',     // ✅ NUEVO: Para saber si tiene Turnitin
                 DB::raw("CASE WHEN pi.tipo_tramite = 1 THEN 'Bachiller' ELSE 'Título Profesional' END as tipo_grado"),
                 'lin.nombre as nombre_linea',
                 'sub.nombre as nombre_sublinea',
@@ -69,13 +71,17 @@ class reportesgradosytitulos extends Controller
                 ->value('nombre');
             
             $detalleProyectos->push((object) [
+                'id_proyecto' => $proy->id_proyecto,
                 'nombre_asesor' => $nombreDocente ? trim($nombreDocente) : 'Docente no identificado',
-                'carrera' => $carrerasMap[$proy->id_carrera] ?? 'Sin carrera', // <-- AGREGADO
+                'carrera' => $carrerasMap[$proy->id_carrera] ?? 'Sin carrera',
                 'titulo_investigacion' => $proy->titulo_investigacion,
                 'tipo_grado' => $proy->tipo_grado,
                 'nombre_linea' => $proy->nombre_linea ?? 'No especificada',
                 'nombre_sublinea' => $proy->nombre_sublinea ?? 'No especificada',
-                'estado' => $proy->estado
+                'estado' => $proy->estado,
+                // ✅ NUEVOS CAMPOS PARA LA VISTA
+                'tiene_resolucion' => !empty($proy->iddocumentos_resolucion),
+                'porcentaje_turnitin' => $proy->porcentaje_similitud
             ]);
         }
         

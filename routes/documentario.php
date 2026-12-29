@@ -78,7 +78,8 @@ Route::get('/preview-pdf/{filename}', function ($filename) {
 // pagos ver
 route::get('/pagos', [pagos::class, 'index'])->name('pagos.index');
 //resoluciones
-route::get('/resoluciones', [resoluciones::class, 'index'])->name('resoluciones.index');
+// ✅ MODIFICADA: Ahora acepta un ID opcional al final
+Route::get('/resoluciones/{id?}', [resoluciones::class, 'index'])->name('resoluciones.index');
 Route::get('/resoluciones/generar/{id_proyecto}', [resoluciones::class, 'generarWord'])->name('resoluciones.generar');
 Route::resource('oficinas', OficinaController::class)->names('admin.oficinas');
 

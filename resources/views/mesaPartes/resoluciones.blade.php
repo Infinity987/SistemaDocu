@@ -30,7 +30,7 @@
        <div class="pt-3">
             
             {{-- 🚀 AQUÍ LLAMAMOS A TU NUEVO COMPONENTE DE LIVEWIRE --}}
-            @livewire('asignar-proyecto')
+            @livewire('asignar-proyecto', ['proyectoIdInicial' => $id ?? null])
             
         </div>
             

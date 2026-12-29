@@ -12,7 +12,7 @@ use Carbon\Carbon;
 
 class resoluciones extends Controller
 {
-    public function index()
+     public function index($id = null) 
     {
         $usuario = Auth::user();
         $id_depen = session('dependencia_id');
@@ -31,8 +31,13 @@ class resoluciones extends Controller
              GROUP BY estado.idestado;', [$id_depen]
         );
 
-        // Retornamos tu vista de siempre
-        return view('mesaPartes.resoluciones', compact('rol', 'id_depen', 'cont_est'));
+        // ✅ 2. AGREGAMOS 'proyectoIdInicial' AL ARRAY DE LA VISTA
+        return view('mesaPartes.resoluciones', compact(
+            'rol', 
+            'id_depen', 
+            'cont_est',
+            'id' // Pasamos el ID a la vista con el nombre 'id' (o 'proyectoIdInicial')
+        ));
     }
 
     // 🚀 NUEVO MÉTODO: Generar y descargar la resolución en Word

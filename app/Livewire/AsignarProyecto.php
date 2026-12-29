@@ -14,6 +14,7 @@ class AsignarProyecto extends Component
     use WithPagination,WithFileUploads;
     protected $paginationTheme = 'bootstrap';
 
+    public $proyectoIdInicial = null;
     // Control de navegación: 'bandeja' o 'gestionar'
     public $vistaActual = 'bandeja';
 
@@ -75,6 +76,17 @@ class AsignarProyecto extends Component
     public $porcentaje_similitud = '';
     public $archivo_reporte_turnitin;
     public $showModalTurnitin = false;
+
+      public function mount($proyectoIdInicial = null)
+    {
+        // 🚨 PRUEBA: Si recibe un ID, lo mostramos en pantalla y detenemos la ejecución
+        if ($proyectoIdInicial) {
+            // dd("¡ÉXITO! El Livewire recibió el ID del proyecto: " . $proyectoIdInicial);
+            
+            // Si la prueba funciona, borras el dd() y descomentas la siguiente línea:
+            $this->gestionarProyecto($proyectoIdInicial);
+        }
+    }
 
     public function updatingSearchBandeja()
     {

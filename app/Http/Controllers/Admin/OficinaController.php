@@ -12,7 +12,7 @@ class OficinaController extends Controller
 {
     public function index()
     {
-        $oficinas = DB::connection('my')
+        // $oficinas = DB::connection('my')
         // return view('admin.oficinas.index', compact('oficinas'));
     }
 
