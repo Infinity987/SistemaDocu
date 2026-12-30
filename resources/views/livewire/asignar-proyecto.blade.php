@@ -715,66 +715,79 @@
         </div>
     </div>
 
-    {{-- ========================================== --}}
-{{-- MODAL: SUBIR REPORTE TURNITIN --}}
-{{-- ========================================== --}}
+   {{-- MODAL: GESTIÓN DE TURNITIN --}}
 @if($showModalTurnitin)
 <div class="modal fade show d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title"><i class="fas fa-shield-alt mr-2"></i> Reporte de Turnitin - Verificación de Originalidad</h5>
+                <h5 class="modal-title"><i class="fas fa-shield-alt mr-2"></i> Gestión de Originalidad (Turnitin)</h5>
                 <button type="button" class="close text-dark" wire:click="$set('showModalTurnitin', false)">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             
             <div class="modal-body">
-                <div class="alert alert-info small">
-                    <i class="fas fa-info-circle mr-1"></i> 
-                    <strong>Instrucciones:</strong> La Oficina de Investigación debe subir el reporte PDF de Turnitin y registrar el porcentaje de similitud obtenido. Este dato se compartirá automáticamente con los informantes y el panel de SUNEDU.
-                </div>
-
                 <form wire:submit.prevent="guardarTurnitin">
-                    <div class="form-group mb-3">
-                        <label class="font-weight-bold">Porcentaje de Similitud (%) <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="number" wire:model="porcentaje_similitud" class="form-control @error('porcentaje_similitud') is-invalid @enderror" min="0" max="100" step="0.01" placeholder="Ej: 18">
-                            <div class="input-group-append">
-                                <span class="input-group-text">%</span>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="font-weight-bold">Porcentaje de Similitud (%) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" wire:model="porcentaje_similitud" class="form-control @error('porcentaje_similitud') is-invalid @enderror" min="0" max="100" step="0.01" placeholder="Ej: 17">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">%</span>
+                                </div>
                             </div>
+                            @error('porcentaje_similitud') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
-                        @error('porcentaje_similitud') <span class="text-danger small">{{ $message }}</span> @enderror
-                        <small class="text-muted">Según SUNEDU, el porcentaje debe ser menor al 25% para ser aceptado.</small>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="font-weight-bold">N° de Reporte</label>
+                            <input type="text" wire:model="numero_reporte_turnitin" class="form-control" placeholder="Ej: 006-2025-UI-EESPP 'GBM' PASCO">
+                            <small class="text-muted">Opcional. Se genera uno automático si se deja vacío.</small>
+                        </div>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label class="font-weight-bold">Reporte de Turnitin (PDF)</label>
+                        <label class="font-weight-bold">Subir Reporte Firmado (PDF) <span class="text-muted font-weight-normal">(Opcional)</span></label>
                         <input type="file" wire:model="archivo_reporte_turnitin" accept="application/pdf" class="form-control @error('archivo_reporte_turnitin') is-invalid @enderror">
                         @error('archivo_reporte_turnitin') <span class="text-danger small">{{ $message }}</span> @enderror
                         
                         @if($proyectoSeleccionado->archivo_reporte_turnitin)
                             <div class="mt-2 p-2 bg-light rounded">
-                                <small class="text-muted">Reporte actual:</small>
-                                <a href="{{ asset('documentos/documentos_director_pdf/' . $proyectoSeleccionado->archivo_reporte_turnitin) }}" target="_blank" class="btn btn-sm btn-outline-primary ml-2">
-                                    <i class="fas fa-eye mr-1"></i> Ver Reporte Actual
+                                <small class="text-muted">Archivo actual:</small>
+                                <a href="{{ asset('documentos/documentos_director_pdf/' . $proyectoSeleccionado->archivo_reporte_turnitin) }}" target="_blank" class="btn btn-sm btn-outline-danger ml-2">
+                                    <i class="fas fa-file-pdf mr-1"></i> Ver PDF Firmado
                                 </a>
                             </div>
                         @endif
+                    </div>
 
-                        <div wire:loading wire:target="archivo_reporte_turnitin" class="mt-2">
-                            <div class="progress"><div class="progress-bar progress-bar-striped progress-bar-animated bg-warning" style="width: 100%">Subiendo...</div></div>
-                        </div>
+                    <div class="alert alert-info small mt-3">
+                        <i class="fas fa-info-circle mr-1"></i> 
+                        <strong>Flujo de trabajo:</strong> 
+                        1. Llena el porcentaje y haz clic en <strong>"Generar Reporte Word"</strong>. 
+                        2. Imprime, firma y sella el documento. 
+                        3. Sube el PDF firmado usando el campo de arriba y guarda.
                     </div>
                 </form>
             </div>
             
             <div class="modal-footer justify-content-between">
                 <button type="button" class="btn btn-secondary" wire:click="$set('showModalTurnitin', false)">Cancelar</button>
-                <button type="button" wire:click="guardarTurnitin" class="btn btn-warning text-dark font-weight-bold" wire:loading.attr="disabled">
-                    <span wire:loading.remove><i class="fas fa-save mr-1"></i> Guardar Reporte Turnitin</span>
-                    <span wire:loading><i class="fas fa-spinner fa-spin mr-1"></i> Guardando...</span>
-                </button>
+                
+                <div>
+                    {{-- BOTÓN 1: Generar Word --}}
+                    <button type="button" wire:click="generarReporteTurnitinWord({{ $proyectoIdSeleccionado }})" class="btn btn-info mr-2" title="Descargar plantilla rellenada para firmar">
+                        <i class="fas fa-file-word mr-1"></i> Generar Reporte Word
+                    </button>
+                    
+                    {{-- BOTÓN 2: Guardar PDF --}}
+                    <button type="button" wire:click="guardarTurnitin" class="btn btn-warning text-dark font-weight-bold" wire:loading.attr="disabled">
+                        <span wire:loading.remove><i class="fas fa-save mr-1"></i> Guardar Cambios / PDF</span>
+                        <span wire:loading><i class="fas fa-spinner fa-spin mr-1"></i> Guardando...</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>

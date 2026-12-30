@@ -74,6 +74,7 @@ class AsignarProyecto extends Component
 
                 // ✅ NUEVO: Variables para Turnitin
     public $porcentaje_similitud = '';
+    public $numero_reporte_turnitin = '';
     public $archivo_reporte_turnitin;
     public $showModalTurnitin = false;
 
@@ -657,11 +658,10 @@ class AsignarProyecto extends Component
     }
 
 
-        public function abrirModalTurnitin($id_proyecto)
+            public function abrirModalTurnitin($id_proyecto)
     {
         $this->proyectoIdSeleccionado = $id_proyecto;
         
-        // Cargar datos existentes si ya hay Turnitin registrado
         $proyecto = DB::connection('mysql_documentario')
             ->table('proyecto_investigacion')
             ->where('id_proyecto', $id_proyecto)
@@ -669,15 +669,17 @@ class AsignarProyecto extends Component
         
         if ($proyecto) {
             $this->porcentaje_similitud = $proyecto->porcentaje_similitud ?? '';
+            $this->numero_reporte_turnitin = $proyecto->numero_reporte_turnitin ?? ''; // ✅ Agregado
         }
         
         $this->showModalTurnitin = true;
     }
 
-    public function guardarTurnitin()
+       public function guardarTurnitin()
     {
         $this->validate([
             'porcentaje_similitud' => 'required|numeric|min:0|max:100',
+            'numero_reporte_turnitin' => 'nullable|string|max:100', // ✅ Agregado
             'archivo_reporte_turnitin' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
@@ -686,16 +688,14 @@ class AsignarProyecto extends Component
 
             $dataUpdate = [
                 'porcentaje_similitud' => $this->porcentaje_similitud,
+                'numero_reporte_turnitin' => $this->numero_reporte_turnitin, // ✅ Agregado
             ];
 
-            // Si subió un nuevo PDF de reporte
             if ($this->archivo_reporte_turnitin) {
                 $nombreArchivo = time() . '_Turnitin_Report_' . $this->proyectoIdSeleccionado . '.pdf';
                 $destino = public_path('documentos/documentos_director_pdf');
                 
-                if (!is_dir($destino)) {
-                    mkdir($destino, 0777, true);
-                }
+                if (!is_dir($destino)) { mkdir($destino, 0777, true); }
 
                 $contenido = file_get_contents($this->archivo_reporte_turnitin->getRealPath());
                 file_put_contents($destino . DIRECTORY_SEPARATOR . $nombreArchivo, $contenido);
@@ -718,6 +718,96 @@ class AsignarProyecto extends Component
         } catch (\Exception $e) {
             DB::connection('mysql_documentario')->rollBack();
             session()->flash('error_global', '❌ Error al guardar Turnitin: ' . $e->getMessage());
+        }
+    }
+
+        public function generarReporteTurnitinWord($id_proyecto)
+    {
+        // ✅ ELIMINAMOS $this->gestionarProyecto() para NO sobrescribir el porcentaje que el usuario acaba de escribir
+        
+        // Por seguridad, si por alguna razón no está cargado, lo cargamos sin pisar el formulario:
+        if (!$this->proyectoSeleccionado || $this->proyectoSeleccionado->id_proyecto != $id_proyecto) {
+            $this->proyectoSeleccionado = DB::connection('mysql_documentario')
+                ->table('proyecto_investigacion as pi')
+                ->leftJoin('tipo_tramite as tt', 'pi.tipo_tramite', '=', 'tt.id_tipo_tramite')
+                ->select('pi.*', 'tt.nombre_tramite as nombre_tramite_texto')
+                ->where('pi.id_proyecto', $id_proyecto)
+                ->first();
+                
+            $this->alumnosProyectoActual = DB::connection('mysql_documentario')
+                ->table('alumno_proyecto as ap')->where('ap.id_proyecto', $id_proyecto)->get();
+                
+            foreach ($this->alumnosProyectoActual as $ap) {
+                $datosPostulante = DB::connection('mysql')->table('postulante')
+                    ->select(DB::raw("CONCAT(apellidos_pater_postulante, ' ', apellidos_mater_postulante, ', ', nombres_postulante) as nombre_completo"))
+                    ->where('idpostulante', $ap->id_alumno)->first();
+                $ap->nombre_completo = $datosPostulante ? $datosPostulante->nombre_completo : 'Datos no localizados';
+            }
+        }
+
+        if (!$this->proyectoSeleccionado) {
+            session()->flash('error_global', 'Proyecto no encontrado.');
+            return;
+        }
+
+        // ✅ Ahora SÍ validará el porcentaje que el usuario escribió en el input
+        if (empty($this->porcentaje_similitud)) {
+            session()->flash('error_global', 'Primero debe ingresar el porcentaje de similitud en el formulario antes de generar el reporte.');
+            return;
+        }
+
+        $rutaPlantilla = storage_path('app/templates/plantilla_informe_turnitin.docx');
+
+        if (!file_exists($rutaPlantilla)) {
+            session()->flash('error_global', 'No se encontró la plantilla en: ' . $rutaPlantilla);
+            return;
+        }
+
+        try {
+            $template = new TemplateProcessor($rutaPlantilla);
+
+            // 1. Formatear lista de alumnos
+            $listaAlumnos = '';
+            $contador = 1;
+            foreach ($this->alumnosProyectoActual as $ap) {
+                $listaAlumnos .= $contador . ". " . strtoupper($ap->nombre_completo) . "\n";
+                $contador++;
+            }
+
+            // 2. Obtener nombre de la carrera
+            $nombreCarrera = $this->proyectoSeleccionado->id_carrera 
+                ? DB::connection('mysql')->table('carreras')->where('idcarreras', $this->proyectoSeleccionado->id_carrera)->value('nombre_de_carrera') 
+                : 'PROGRAMA DE ESTUDIOS';
+
+            // 3. Formatear fecha
+            setlocale(LC_TIME, 'es_ES.UTF-8');
+            $dia = now()->format('d');
+            $mes = ucfirst(strftime('%B', now()->timestamp));
+            $anio = now()->format('Y');
+            $fechaFormateada = "{$dia} de {$mes} del {$anio}";
+
+            // 4. Número de reporte
+            $numReporte = $this->numero_reporte_turnitin ?: '000-' . $anio . '-UI-EESPP "GBM" PASCO';
+
+            // 5. Reemplazar variables en la plantilla
+            $template->setValue('NUMERO_REPORTE', $numReporte);
+            $template->setValue('TITULO_TESIS', strtoupper($this->proyectoSeleccionado->titulo_investigacion));
+            $template->setValue('NOMBRES_ALUMNOS', $listaAlumnos);
+            $template->setValue('PROGRAMA_ESTUDIOS', strtoupper($nombreCarrera));
+            $template->setValue('INDICE_SIMILITUD', $this->porcentaje_similitud . '%');
+            $template->setValue('FECHA_REPORTE', $fechaFormateada);
+
+            // 6. Generar y descargar
+            $nombreArchivo = 'Informe_Turnitin_' . $this->proyectoSeleccionado->id_proyecto . '_' . time() . '.docx';
+            $tempFile = tempnam(sys_get_temp_dir(), 'turnitin_');
+            $rutaFinalDescarga = $tempFile . '.docx';
+            
+            $template->saveAs($rutaFinalDescarga);
+
+            return response()->download($rutaFinalDescarga, $nombreArchivo)->deleteFileAfterSend(true);
+
+        } catch (\Exception $e) {
+            session()->flash('error_global', 'Error al generar el reporte: ' . $e->getMessage());
         }
     }
 
